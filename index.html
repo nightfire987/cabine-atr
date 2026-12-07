@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#0b1b2b">
+<title>Cabine ATR</title>
+<meta name="apple-mobile-web-app-title" content="Cabine ATR">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png">
+<style>
+  :root{
+    --bg:#0b1b2b; --panel:#12273b; --panel2:#18324b; --line:#2a4763;
+    --txt:#e8f1f8; --mut:#8ea7bd;
+    --empty:#1d3954; --emptyb:#3b5f80;
+    --asg:#f2b84b; --brd:#35c47c; --inf:#ff6fa5;
+    --oa:#5aa9ff; --ob:#b48cff; --oc:#4fd1c5;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;background:var(--bg);color:var(--txt);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
+  body{padding:env(safe-area-inset-top) 0 calc(env(safe-area-inset-bottom) + 12px)}
+  header{position:sticky;top:0;z-index:10;background:rgba(11,27,43,.96);backdrop-filter:blur(8px);border-bottom:1px solid var(--line);padding:10px 12px 8px}
+  .acft{display:flex;gap:6px}
+  .acft button{flex:1;padding:9px 4px;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--mut);font-weight:700;font-size:15px;letter-spacing:.5px}
+  .acft button.on{background:#1f4a73;color:#fff;border-color:#4b86bb}
+  .sub{font-size:12px;color:var(--mut);margin:6px 2px 8px;display:flex;justify-content:space-between;gap:8px}
+  .sub input{background:transparent;border:none;border-bottom:1px dashed var(--line);color:var(--txt);font-size:12px;width:120px;text-align:right;padding:0 2px}
+  .zones{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+  .z{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:6px 8px}
+  .z .h{display:flex;justify-content:space-between;align-items:baseline}
+  .z .n{font-weight:800;font-size:13px}
+  .z .c{font-size:18px;font-weight:800}
+  .z .c small{font-size:11px;color:var(--mut);font-weight:600}
+  .bar{height:6px;background:var(--empty);border-radius:4px;overflow:hidden;display:flex;margin:4px 0 3px}
+  .bar i{display:block;height:100%}
+  .z .d{font-size:10.5px;color:var(--mut);white-space:nowrap}
+  .tot{display:flex;justify-content:space-between;align-items:center;margin-top:7px;font-size:13px}
+  .tot b{font-size:16px}
+  .modes{display:flex;gap:6px;margin-top:8px}
+  .modes button{flex:1;padding:8px 2px;border-radius:9px;border:1px solid var(--line);background:var(--panel);color:var(--txt);font-size:12.5px;font-weight:600}
+  .modes button.on{outline:2px solid #fff;outline-offset:-2px}
+  main{padding:10px 12px}
+  .quick{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px;margin-bottom:12px}
+  .quick label{font-size:12px;color:var(--mut)}
+  .quick textarea{width:100%;margin:6px 0;background:var(--bg);color:var(--txt);border:1px solid var(--line);border-radius:8px;padding:8px;font-size:15px;min-height:44px;resize:vertical;text-transform:uppercase}
+  .row2{display:flex;gap:6px}
+  .row2 button{flex:1;padding:9px;border-radius:9px;border:none;font-weight:700;font-size:13px}
+  .b-asg{background:var(--asg);color:#2a1d00}
+  .b-brd{background:var(--brd);color:#00210f}
+  .b-sec{background:var(--panel2);color:var(--txt);border:1px solid var(--line)!important}
+  .msg{font-size:12px;color:var(--mut);min-height:16px;margin-top:6px}
+  .cabin{max-width:360px;margin:0 auto;background:#0f2235;border:1px solid var(--line);border-radius:40px 40px 22px 22px;padding:16px 12px 14px}
+  .nose{text-align:center;font-size:11px;color:var(--mut);letter-spacing:2px;margin-bottom:8px}
+  .grid{display:grid;grid-template-columns:1fr 1fr 34px 1fr 1fr;gap:6px 6px;align-items:center}
+  .cols{font-size:11px;color:var(--mut);text-align:center;font-weight:700}
+  .seat{height:44px;border-radius:9px 9px 6px 6px;border:1.5px solid var(--emptyb);background:var(--empty);color:var(--mut);font-weight:700;font-size:13px;display:flex;align-items:center;justify-content:center;position:relative;user-select:none;-webkit-user-select:none;cursor:pointer;transition:transform .08s}
+  .seat:active{transform:scale(.93)}
+  .seat.s1{background:var(--asg);border-color:#ffd37f;color:#2a1d00}
+  .seat.s2{background:var(--brd);border-color:#7ee6ad;color:#00210f}
+  .seat .inf{position:absolute;top:-5px;right:-5px;background:var(--inf);color:#fff;font-size:9px;border-radius:6px;padding:1px 3px;font-weight:800;border:1.5px solid #0f2235}
+  .rn{text-align:center;font-weight:800;font-size:13px;color:var(--txt)}
+  .zl{grid-column:1/-1;display:flex;align-items:center;gap:8px;font-size:11px;font-weight:800;letter-spacing:1px;margin:6px 0 0}
+  .zl::before,.zl::after{content:"";flex:1;border-top:2px dashed currentColor;opacity:.6}
+  .dot{grid-column:1/-1;border-top:2px dotted var(--mut);opacity:.6;margin:1px 0}
+  .galley{grid-column:span 2;height:44px;border:1px dashed var(--line);border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:10px;color:var(--mut);letter-spacing:1px}
+  .galrow{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr 34px 1fr 1fr;gap:6px}
+  .tail{text-align:center;font-size:11px;color:var(--mut);margin-top:10px;letter-spacing:1px}
+  .legend{display:flex;justify-content:center;gap:12px;flex-wrap:wrap;font-size:12px;color:var(--mut);margin:12px 0}
+  .legend span{display:flex;align-items:center;gap:5px}
+  .legend i{width:14px;height:14px;border-radius:4px;display:inline-block;border:1px solid var(--emptyb)}
+  .foot{display:flex;gap:6px;max-width:360px;margin:12px auto 0}
+  .foot button{flex:1;padding:11px;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--txt);font-weight:600;font-size:13px}
+  .foot .danger{color:#ff8a8a;border-color:#5a2a2a}
+</style>
+</head>
+<body>
+<header>
+  <div class="acft" id="acft"></div>
+  <div class="sub"><span id="cfgName"></span><span>Vol <input id="flt" placeholder="VT 000 · date"></span></div>
+  <div class="zones" id="zones"></div>
+  <div class="tot"><span>À bord <b id="tB">0</b> · Attribués <b id="tA">0</b> · INF <b id="tI">0</b></span><span id="tC" style="color:var(--mut)"></span></div>
+  <div class="modes" id="modes">
+    <button data-m="cycle" class="on">Toucher : cycle</button>
+    <button data-m="inf">+/− Bébé</button>
+    <button data-m="clear">Libérer</button>
+  </div>
+</header>
+
+<main>
+  <div class="quick">
+    <label>Saisie rapide (ex : 1A 2C 5D 12F)</label>
+    <textarea id="qIn" rows="2" placeholder="1A 1C 3D …"></textarea>
+    <div class="row2">
+      <button class="b-asg" id="qAsg">Attribuer</button>
+      <button class="b-brd" id="qBrd">Embarqués</button>
+      <button class="b-sec" id="qClr">Libérer</button>
+    </div>
+    <div class="msg" id="qMsg"></div>
+  </div>
+
+  <div class="legend">
+    <span><i></i>Libre</span>
+    <span><i style="background:var(--asg);border-color:#ffd37f"></i>Attribué</span>
+    <span><i style="background:var(--brd);border-color:#7ee6ad"></i>À bord</span>
+    <span><i style="background:var(--inf);border-color:var(--inf)"></i>Bébé</span>
+  </div>
+
+  <div class="cabin">
+    <div class="nose">▲ AVANT · COCKPIT</div>
+    <div class="grid" id="grid"></div>
+    <div class="tail">ARRIÈRE · TOILET · CARGO ▼</div>
+  </div>
+
+  <div class="foot">
+    <button id="undo">↶ Annuler</button>
+    <button id="allBrd">Tous attribués → à bord</button>
+  </div>
+  <div class="foot">
+    <button class="danger" id="reset">Nouveau vol (tout effacer)</button>
+  </div>
+</main>
+
+<script>
+const range=(a,b)=>Array.from({length:b-a+1},(_,i)=>a+i);
+const CFG={
+  A:{ // F-OREV
+    label:"ATR 72-600 · 70 sièges · A C | D F",
+    L:["A","C"],R:["D","F"],
+    rows:range(1,18),
+    missing:{"18D":1,"18F":1},
+    galleyRight:18,
+    zones:[{id:"OA",from:1,to:5},{id:"OB",from:6,to:12},{id:"OC",from:13,to:18}],
+    dottedAfter:null
+  },
+  B:{ // F-OORA / F-OPOE
+    label:"ATR 72-600 · 68 sièges · A B | C D (pas de rangs 4 et 13)",
+    L:["A","B"],R:["C","D"],
+    rows:[1,2,3,5,6,7,8,9,10,11,12,14,15,16,17,18,19],
+    missing:{},
+    galleyRight:null,
+    zones:[{id:"OA",from:1,to:6},{id:"OB",from:7,to:14},{id:"OC",from:15,to:19}],
+    dottedAfter:3
+  }
+};
+const ACFT=[{reg:"F-OREV",cfg:"A"},{reg:"F-OORA",cfg:"B"},{reg:"F-OPOE",cfg:"B"}];
+const ZCOL={OA:"var(--oa)",OB:"var(--ob)",OC:"var(--oc)"};
+
+// ---- stockage local (si dispo) ----
+const KEY="atrCabin_v1";
+let store={};
+function load(){try{store=JSON.parse(localStorage.getItem(KEY))||{}}catch(e){store={}}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(store))}catch(e){}}
+load();
+let cur=store._cur||"F-OREV";
+let mode="cycle";
+let undoStack=[];
+
+function data(){ if(!store[cur]) store[cur]={seats:{},flt:""}; return store[cur]; }
+function cfg(){ return CFG[ACFT.find(a=>a.reg===cur).cfg]; }
+function allSeats(c){
+  const out=[];
+  c.rows.forEach(r=>[...c.L,...c.R].forEach(l=>{ if(!c.missing[r+l]) out.push(r+l); }));
+  return out;
+}
+function zoneOf(c,row){ return c.zones.find(z=>row>=z.from&&row<=z.to).id; }
+function snap(){ undoStack.push(JSON.stringify(data().seats)); if(undoStack.length>50) undoStack.shift(); }
+
+// ---- rendu ----
+function renderAcft(){
+  const el=document.getElementById("acft"); el.innerHTML="";
+  ACFT.forEach(a=>{
+    const b=document.createElement("button"); b.textContent=a.reg;
+    if(a.reg===cur) b.className="on";
+    b.onclick=()=>{cur=a.reg;store._cur=cur;save();undoStack=[];renderAll();};
+    el.appendChild(b);
+  });
+}
+function seatEl(id){
+  const s=data().seats[id]||{};
+  const d=document.createElement("div");
+  d.className="seat"+(s.st?" s"+s.st:"");
+  d.textContent=id;
+  if(s.inf){const t=document.createElement("span");t.className="inf";t.textContent="INF";d.appendChild(t);}
+  d.onclick=()=>tap(id);
+  return d;
+}
+function renderGrid(){
+  const c=cfg(), g=document.getElementById("grid"); g.innerHTML="";
+  ["",""].forEach(()=>{});
+  [...c.L,"",...c.R].forEach(l=>{const h=document.createElement("div");h.className="cols";h.textContent=l;g.appendChild(h);});
+  let prevZ=null;
+  c.rows.forEach((r,i)=>{
+    const z=zoneOf(c,r);
+    if(z!==prevZ){
+      const zl=document.createElement("div");zl.className="zl";zl.style.color=ZCOL[z];zl.textContent=z;g.appendChild(zl);prevZ=z;
+    }
+    c.L.forEach(l=>g.appendChild(seatEl(r+l)));
+    const rn=document.createElement("div");rn.className="rn";rn.textContent=r;g.appendChild(rn);
+    if(c.galleyRight===r){
+      const ga=document.createElement("div");ga.className="galley";ga.textContent="GALLEY";g.appendChild(ga);
+    } else c.R.forEach(l=>g.appendChild(seatEl(r+l)));
+    if(c.dottedAfter===r){const d=document.createElement("div");d.className="dot";g.appendChild(d);}
+  });
+  if(cur!=="F-OREV"){
+    const gr=document.createElement("div");gr.className="galrow";
+    gr.innerHTML='<div class="galley">GALLEY</div><div></div><div class="galley">GALLEY</div>';
+    g.appendChild(gr);
+  }
+}
+function renderStats(){
+  const c=cfg(), S=data().seats;
+  const zEl=document.getElementById("zones"); zEl.innerHTML="";
+  let TB=0,TA=0,TI=0,TC=0;
+  c.zones.forEach(z=>{
+    let cap=0,b=0,a=0,inf=0;
+    allSeats(c).forEach(id=>{
+      const r=parseInt(id); if(r<z.from||r>z.to) return;
+      cap++; const s=S[id]||{};
+      if(s.st===2)b++; else if(s.st===1)a++;
+      if(s.inf)inf++;
+    });
+    TB+=b;TA+=a;TI+=inf;TC+=cap;
+    const occ=b+a;
+    const div=document.createElement("div");div.className="z";div.style.borderColor=ZCOL[z.id];
+    div.innerHTML=`<div class="h"><span class="n" style="color:${ZCOL[z.id]}">${z.id}</span><span class="c">${occ}<small>/${cap}</small></span></div>
+      <div class="bar"><i style="width:${b/cap*100}%;background:var(--brd)"></i><i style="width:${a/cap*100}%;background:var(--asg)"></i></div>
+      <div class="d">bord ${b} · att ${a}${inf?` · INF ${inf}`:""}</div>
+      <div class="d">rgs ${z.from}–${z.to}</div>`;
+    zEl.appendChild(div);
+  });
+  document.getElementById("tB").textContent=TB;
+  document.getElementById("tA").textContent=TA;
+  document.getElementById("tI").textContent=TI;
+  document.getElementById("tC").textContent=`${TB+TA}/${TC} occupés`;
+}
+function renderAll(){
+  renderAcft();
+  document.getElementById("cfgName").textContent=cfg().label;
+  document.getElementById("flt").value=data().flt||"";
+  renderGrid();renderStats();
+}
+
+// ---- actions ----
+function tap(id){
+  snap();
+  const S=data().seats; const s=S[id]||{st:0};
+  if(mode==="cycle") s.st=((s.st||0)+1)%3;
+  else if(mode==="inf") s.inf=!s.inf;
+  else if(mode==="clear"){s.st=0;s.inf=false;}
+  if(!s.st&&!s.inf) delete S[id]; else S[id]=s;
+  save();renderGrid();renderStats();
+}
+document.querySelectorAll("#modes button").forEach(b=>b.onclick=()=>{
+  mode=b.dataset.m;
+  document.querySelectorAll("#modes button").forEach(x=>x.classList.toggle("on",x===b));
+});
+function parseSeats(txt){
+  const c=cfg(), valid=new Set(allSeats(c));
+  const ok=[],bad=[];
+  (txt.toUpperCase().match(/\d{1,2}\s*[A-F]/g)||[]).forEach(t=>{
+    const id=t.replace(/\s/g,"");
+    (valid.has(id)?ok:bad).push(id);
+  });
+  return {ok,bad};
+}
+function quick(kind){
+  const {ok,bad}=parseSeats(document.getElementById("qIn").value);
+  const msg=document.getElementById("qMsg");
+  if(!ok.length&&!bad.length){msg.textContent="Aucun siège reconnu.";return;}
+  snap();
+  const S=data().seats;
+  ok.forEach(id=>{
+    const s=S[id]||{st:0};
+    if(kind==="asg"){ if(s.st!==2) s.st=1; }
+    else if(kind==="brd") s.st=2;
+    else {s.st=0;s.inf=false;}
+    if(!s.st&&!s.inf) delete S[id]; else S[id]=s;
+  });
+  save();renderGrid();renderStats();
+  msg.textContent=`${ok.length} siège(s) mis à jour`+(bad.length?` · inexistant(s) sur ${cur} : ${bad.join(" ")}`:"");
+  if(!bad.length) document.getElementById("qIn").value="";
+}
+document.getElementById("qAsg").onclick=()=>quick("asg");
+document.getElementById("qBrd").onclick=()=>quick("brd");
+document.getElementById("qClr").onclick=()=>quick("clr");
+document.getElementById("undo").onclick=()=>{
+  if(!undoStack.length) return;
+  data().seats=JSON.parse(undoStack.pop()); save();renderGrid();renderStats();
+};
+document.getElementById("allBrd").onclick=()=>{
+  snap(); const S=data().seats;
+  Object.values(S).forEach(s=>{if(s.st===1)s.st=2;});
+  save();renderGrid();renderStats();
+};
+let resetArm=null;
+document.getElementById("reset").onclick=(e)=>{
+  const b=e.currentTarget;
+  if(!resetArm){
+    b.textContent="Toucher encore pour confirmer";
+    resetArm=setTimeout(()=>{b.textContent="Nouveau vol (tout effacer)";resetArm=null;},3000);
+    return;
+  }
+  clearTimeout(resetArm);resetArm=null;b.textContent="Nouveau vol (tout effacer)";
+  snap(); store[cur]={seats:{},flt:""}; save(); renderAll();
+};
+document.getElementById("flt").oninput=e=>{data().flt=e.target.value;save();};
+
+renderAll();
+if("serviceWorker" in navigator){navigator.serviceWorker.register("sw.js").catch(()=>{});}
+</script>
+</body>
+</html>
