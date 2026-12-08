@@ -120,6 +120,7 @@
   .themes{display:flex;gap:8px;flex-wrap:wrap}
   .themes button{flex:1;min-width:84px;padding:10px 6px;border-radius:10px;border:2px solid var(--line);font-weight:700;font-size:12.5px}
   .themes button.on{border-color:#f2b84b}
+  input,textarea,select{-webkit-user-select:text!important;user-select:text!important;touch-action:manipulation}
   .tabs{display:flex;gap:6px;margin-bottom:8px}
   .tabs button{flex:1;padding:10px;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--mut);font-weight:800;font-size:14px}
   .tabs button.on{background:var(--txt);color:var(--bg);border-color:var(--txt)}
@@ -163,7 +164,9 @@
   .leg .g4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-bottom:6px}
   .leg .ft{font-size:20px;font-weight:900;padding:6px 0 0}
   .leg .warn{font-size:12px;color:#ff9b9b;min-height:0}
-  .leg .fill{width:100%;padding:10px;border-radius:9px;border:1px solid #4b86bb;background:#1f4a73;color:#fff;font-weight:700;font-size:13px;margin-top:6px}
+  .leg .fill{width:100%;padding:10px;border-radius:9px;border:1px solid var(--line);background:var(--panel);color:var(--txt);font-weight:700;font-size:13px;margin-top:6px}
+  .leg .fill.on{background:var(--brd);border-color:var(--brd);color:#00210f}
+  .leg.lk{border:2px solid var(--brd)}
   .bact{display:grid;grid-template-columns:1fr 1fr;gap:6px}
   .bact button{padding:13px;border-radius:10px;border:1px solid var(--line);background:var(--panel2);color:var(--txt);font-weight:700;font-size:13.5px}
   .bact .danger{color:#ff8a8a;border-color:#5a2a2a}
@@ -236,7 +239,7 @@
       <button id="phDel">Retirer la photo</button>
     </div>
   </section>
-  <div style="text-align:center;font-size:11px;color:var(--mut);margin-top:10px">Version 8 · 7 déc. 2026</div>
+  <div style="text-align:center;font-size:11px;color:var(--mut);margin-top:10px">Version 10 · 7 déc. 2026</div>
 </main>
 <section id="brief">
   <div class="card">
@@ -809,9 +812,10 @@ const IMS=[["I","ILLNESS","Suis-je malade ? Symptômes ? Douleurs ? Fièvre ?"],
 const CREW=[["date","Date"],["obs","OBS"],["cdb","CDB"],["opl","OPL"],["rus","RUS"],["cus","CUS"],["rc","RC"],["pnc","PNC"]];
 const today=()=>{const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;};
 const blankLeg=()=>({de:"",a:"",vol:"",reg:"",d:"",ar:"",pax:"",p:"",y:"",ob:"",oc:"",part:""});
-const blank=keep=>({chk:{},ims:{},crew:{date:today(),pnc:(keep&&keep.crew&&keep.crew.pnc)||""},tem:"",secu:"",legs:Array.from({length:6},blankLeg)});
+const blank=keep=>({chk:{},ims:{},crew:{date:today(),pnc:(keep&&keep.crew&&keep.crew.pnc)||""},tem:"",secu:"",legs:Array.from({length:6},blankLeg),link:0});
 let B; try{B=JSON.parse(localStorage.getItem(BK));}catch(e){}
 if(!B||!B.legs) B=blank();
+if(B.link===undefined) B.link=0;
 const sv=()=>{try{localStorage.setItem(BK,JSON.stringify(B));}catch(e){}};
 const esc=t=>String(t).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 
@@ -859,7 +863,7 @@ function legWarn(L){ const parts=[L.p,L.y,L.ob,L.oc].map(num); if(num(L.pax)==nu
   const s=parts.reduce((a,b)=>a+(b||0),0); return s!==num(L.pax)?`⚠ P+Y+OB+OC = ${s} ≠ TTL PAX ${L.pax}`:""; }
 function renderLegs(){
   const regs=ACFT.map(a=>a.reg);
-  $("legs").innerHTML=B.legs.map((L,i)=>`<div class="leg" data-i="${i}">
+  $("legs").innerHTML=B.legs.map((L,i)=>`<div class="leg${B.link===i?" lk":""}" data-i="${i}">
     <div class="hd"><b>Leg ${i+1}</b><span style="font-size:12px;color:var(--mut)">${L.de||L.a?esc((L.de||"…")+" → "+(L.a||"…")):""}</span></div>
     <div class="g3"><label class="fld"><span>DE</span><input data-f="de" maxlength="3" autocapitalize="characters" placeholder="${i===0?"PPT":""}" value="${esc(L.de)}"></label>
       <label class="fld"><span>À</span><input data-f="a" maxlength="3" autocapitalize="characters" value="${esc(L.a)}"></label>
@@ -875,7 +879,7 @@ function renderLegs(){
       <label class="fld"><span>OC</span><input data-f="oc" inputmode="numeric" value="${esc(L.oc)}"></label></div>
     <div class="warn" data-w>${legWarn(L)}</div>
     <label class="fld"><span>PARTICULARITÉS (WCHR, UM, INF, EM…)</span><textarea data-f="part">${esc(L.part)}</textarea></label>
-    <button class="fill" data-fill>↺ Remplir depuis le plan cabine (${esc(cur)})</button>
+    ${B.link===i?`<button class="fill on" data-link>🔗 Leg en cours · mis à jour auto depuis le plan</button>`:`<button class="fill off" data-link>Lier ce leg au plan cabine</button>`}
   </div>`).join("");
   $("legs").querySelectorAll(".leg").forEach(el=>{
     const i=+el.dataset.i, L=B.legs[i];
@@ -885,9 +889,9 @@ function renderLegs(){
         L[inp.dataset.f]=v; sv(); el.querySelector("[data-ft]").textContent=ftOf(L)||"–"; el.querySelector("[data-w]").textContent=legWarn(L);
         if(inp.dataset.f==="de"||inp.dataset.f==="a") el.querySelector(".hd span").textContent=(L.de||L.a)?(L.de||"…")+" → "+(L.a||"…"):"";
         if(inp.dataset.f==="a"&&B.legs[i+1]&&(!B.legs[i+1].de||B.legs[i+1].autoDe)&&v.length===3){ B.legs[i+1].de=v; B.legs[i+1].autoDe=true; sv(); const nx=$("legs").querySelector(`.leg[data-i="${i+1}"] [data-f=de]`); if(nx) nx.value=v; }
-        if(inp.dataset.f==="de") L.autoDe=false; };
+        if(inp.dataset.f==="de") L.autoDe=false; if(inp.dataset.f==="vol") L.autoVol=false; };
     });
-    el.querySelector("[data-fill]").onclick=()=>{ fillFromCabin(L); sv(); renderLegs(); };
+    el.querySelector("[data-link]").onclick=()=>{ if(B.link===i){B.link=null;} else {B.link=i; if(!L.reg||L.reg===cur){ if(occN()>0) fillFromCabin(L);} } lastN=occN(); sv(); renderLegs(); };
   });
 }
 function fillFromCabin(L){
@@ -898,7 +902,7 @@ function fillFromCabin(L){
   L.reg=cur; L.pax=String(ids.filter(occ).length); L.p=String(p); L.y=String(oa-p);
   L.ob=String(ids.filter(id=>inR(id,z[1].from,z[1].to)&&occ(id)).length);
   L.oc=String(ids.filter(id=>inR(id,z[2].from,z[2].to)&&occ(id)).length);
-  if(D.flt&&!L.vol) L.vol=D.flt.split(/[\s·]+/)[0];
+  const fv=(D.flt||"").split(/[\s·]+/)[0]; if(fv&&(!L.vol||L.autoVol)){ L.vol=fv; L.autoVol=true; }
   const ord=id=>parseInt(id)*10+"ABCDF".indexOf(id.slice(-1));
   const T={}; ids.forEach(id=>{ (S[id]&&S[id].tags||[]).forEach(t=>(T[t]=T[t]||[]).push(id)); });
   const txt=TAGS.filter(t=>T[t.id]).map(t=>`${t.id} ${T[t.id].sort((a,b)=>ord(a)-ord(b)).join(",")}`).join(" · ");
@@ -929,6 +933,29 @@ $("bReset").onclick=e=>{ const b=e.currentTarget;
   clearTimeout(arm);arm=null;b.textContent="Nouvelle journée (effacer)";
   B=blank(B); sv(); renderAll2(); $("bMsg").textContent="Briefing vidé (ton nom PNC est gardé)."; };
 function renderAll2(){renderChk();renderIms();renderCrew();renderLegs();}
+function occN(){ const S=data().seats; return allSeats(cfg()).filter(id=>S[id]&&S[id].st).length; }
+const fltOf=()=>((data().flt||"").split(/[\s·]+/)[0]||"");
+let lastN=occN(), lastF=fltOf(), lastCur=cur;
+function onCabinChange(){
+  const n=occN(), f=fltOf(), sameAc=(cur===lastCur);
+  try{
+    if(B.link==null) return;
+    let L=B.legs[B.link];
+    if(L.reg&&L.reg!==cur) return;
+    const had=+L.pax>0;
+    // nouveau vol sur le plan (plan vidé ou autre n° de vol) → on passe au leg suivant, le leg fini est gardé
+    if(had&&sameAc&&((n===0&&lastN>0)||(f&&L.vol&&f!==L.vol&&f!==lastF))){
+      B.link=B.link<5?B.link+1:null; if(B.link==null){sv();return;}
+      L=B.legs[B.link]; const prev=B.legs[B.link-1];
+      if(!L.de&&prev.a){L.de=prev.a;L.autoDe=true;}
+    }
+    if(n===0&&!(+L.pax>0)) { sv(); return; }
+    fillFromCabin(L); sv();
+    if(document.body.classList.contains("bf")) renderLegs();
+  } finally { lastN=n; lastF=f; lastCur=cur; }
+}
+const _save=save;
+save=function(){ _save(); onCabinChange(); };
 renderAll2();
 try{ if(localStorage.getItem("atrTab")==="bf") tabs.querySelector('[data-v=bf]').click(); }catch(e){}
 }
