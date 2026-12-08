@@ -2,6 +2,8 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; worker-src 'self' blob:; media-src 'self' blob: mediastream:; font-src 'self' data:; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'; manifest-src 'self'">
+<meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="#0b1b2b">
@@ -731,7 +733,7 @@ async function pdfLines(file){
     await new Promise((ok,ko)=>{const s=document.createElement("script");s.src="pdf.min.js";s.onload=ok;s.onerror=()=>ko(new Error("Lecteur PDF absent : mets à jour l'app (fichiers pdf.min.js et pdf.worker.min.js)."));document.head.appendChild(s);});
     pdfjsLib.GlobalWorkerOptions.workerSrc="pdf.worker.min.js";
   }
-  const doc=await pdfjsLib.getDocument({data:await file.arrayBuffer()}).promise;
+  const doc=await pdfjsLib.getDocument({data:await file.arrayBuffer(),isEvalSupported:false,disableFontFace:true}).promise;
   const out=[];
   for(let p=1;p<=doc.numPages;p++){
     const tc=await (await doc.getPage(p)).getTextContent();
@@ -1061,7 +1063,7 @@ try{ const t=localStorage.getItem("atrTab"); if(t==="bf"||t==="st") tabs.querySe
 </script>
 <script>
 {
-const APP_VERSION=16;
+const APP_VERSION=17;
 const $=id=>document.getElementById(id);
 const ls={get:k=>{try{return localStorage.getItem(k);}catch(e){return null;}},set:(k,v)=>{try{localStorage.setItem(k,v);}catch(e){}},del:k=>{try{localStorage.removeItem(k);}catch(e){}}};
 document.querySelectorAll(".appver").forEach(e=>e.textContent=`Version ${APP_VERSION} · 8 déc. 2026`);
@@ -1186,8 +1188,13 @@ $("pad").addEventListener("click",async e=>{
   drawLock(); if(pin.length<4) return;
   const h=await hash(pin);
   if(lockMode==="unlock"||lockMode==="old"){
-    if(h===ls.get(PK)){ $("lock").classList.remove("on"); const f=onDone; onDone=null; if(f) f(); }
-    else{ $("lkM").textContent="Code incorrect"; pin=""; setTimeout(drawLock,250); }
+    const until=+(ls.get("atrPinWait_v1")||0);
+    if(Date.now()<until){ $("lkM").textContent=`Trop d'essais : attends ${Math.ceil((until-Date.now())/1000)} s`; pin=""; setTimeout(drawLock,250); return; }
+    if(h===ls.get(PK)){ ls.set("atrPinFail_v1","0"); $("lock").classList.remove("on"); const f=onDone; onDone=null; if(f) f(); }
+    else{ const n=+(ls.get("atrPinFail_v1")||0)+1; ls.set("atrPinFail_v1",String(n));
+      if(n>=5){ const w=Math.min(30*2**(n-5),3600)*1000; ls.set("atrPinWait_v1",String(Date.now()+w)); $("lkM").textContent=`Code incorrect. Bloqué ${Math.round(w/1000)} s`; }
+      else $("lkM").textContent=`Code incorrect (${5-n} essai${5-n>1?"s":""} avant blocage)`;
+      pin=""; setTimeout(drawLock,250); }
   } else if(lockMode==="set1"){ firstPin=h; showLock("set2"); }
   else if(lockMode==="set2"){
     if(h===firstPin){ ls.set(PK,h); $("lock").classList.remove("on"); renderPin(); }
