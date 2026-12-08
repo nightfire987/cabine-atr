@@ -955,6 +955,17 @@ const ftOf=L=>{ if(!L.d||!L.ar) return ""; const [h1,m1]=L.d.split(":").map(Numb
 const num=v=>v===""||v==null?null:parseInt(v,10);
 function legWarn(L){ const parts=[L.p,L.y,L.ob,L.oc].map(num); if(num(L.pax)==null||parts.every(x=>x==null)) return "";
   const s=parts.reduce((a,b)=>a+(b||0),0); return s!==num(L.pax)?`⚠ P+Y+OB+OC = ${s} ≠ TTL PAX ${L.pax}`:""; }
+const PART=[["WCHR","fauteuil, marche"],["WCHS","pas les marches"],["WCHC","immobile"],["UM","mineur non accompagné"],["INF","bébé"],["CHD","enfant"],["VIP","VIP"],["EM","évacuation médicale"],["MEDA","cas médical"],["BLND","malvoyant"],["DEAF","malentendant"],["DEPA","expulsé accompagné"],["DEPU","expulsé non accompagné"]];
+function numSel(f,v,max){ const n=v===""||v==null?"":String(parseInt(v,10)); let o=`<option value="">—</option>`;
+  for(let i=0;i<=max;i++) o+=`<option${String(i)===n?" selected":""}>${i}</option>`;
+  if(n!==""&&+n>max) o+=`<option selected>${n}</option>`;
+  return `<select data-f="${f}">${o}</select>`; }
+function addPart(L,code){
+  const lines=(L.part||"").split("\n").filter(x=>x!=="");
+  const re=new RegExp("^"+code+"(?: ×(\\d+))?$"); const i=lines.findIndex(l=>re.test(l));
+  if(i>=0){ const m=lines[i].match(re); lines[i]=`${code} ×${(m[1]?+m[1]:1)+1}`; } else lines.push(code);
+  L.part=lines.join("\n");
+}
 const APT=["PPT","MOZ","HUH","RFP","BOB","RGI","FAV","AUQ","NHV"];
 function apSel(f,v){ const list=[...APT]; if(v&&!list.includes(v)) list.push(v);
   return `<select data-f="${f}"><option value="">—</option>${list.map(c=>`<option${c===v?" selected":""}>${esc(c)}</option>`).join("")}<option value="__autre">Autre…</option></select>`; }
@@ -970,13 +981,14 @@ function renderLegs(){
       <label class="fld"><span>D</span><input data-f="d" type="time" value="${esc(L.d)}"></label>
       <label class="fld"><span>A</span><input data-f="ar" type="time" value="${esc(L.ar)}"></label></div>
     <div class="g2"><div class="fld"><span>FT</span><div class="ft" data-ft>${ftOf(L)||"–"}</div></div>
-      <label class="fld"><span>TTL PAX</span><input data-f="pax" inputmode="numeric" value="${esc(L.pax)}"></label></div>
-    <div class="g4"><label class="fld"><span>OA · P</span><input data-f="p" inputmode="numeric" value="${esc(L.p)}"></label>
-      <label class="fld"><span>OA · Y</span><input data-f="y" inputmode="numeric" value="${esc(L.y)}"></label>
-      <label class="fld"><span>OB</span><input data-f="ob" inputmode="numeric" value="${esc(L.ob)}"></label>
-      <label class="fld"><span>OC</span><input data-f="oc" inputmode="numeric" value="${esc(L.oc)}"></label></div>
+      <label class="fld"><span>TTL PAX</span>${numSel("pax",L.pax,70)}</label></div>
+    <div class="g4"><label class="fld"><span>OA · P</span>${numSel("p",L.p,20)}</label>
+      <label class="fld"><span>OA · Y</span>${numSel("y",L.y,20)}</label>
+      <label class="fld"><span>OB</span>${numSel("ob",L.ob,28)}</label>
+      <label class="fld"><span>OC</span>${numSel("oc",L.oc,22)}</label></div>
     <div class="warn" data-w>${legWarn(L)}</div>
-    <label class="fld"><span>PARTICULARITÉS (WCHR, UM, INF, EM…)</span><textarea data-f="part">${esc(L.part)}</textarea></label>
+    <label class="fld"><span>PARTICULARITÉS</span><select data-addp><option value="">＋ Ajouter une particularité…</option>${PART.map(p=>`<option value="${p[0]}">${p[0]} · ${p[1]}</option>`).join("")}<option value="__clr">↺ Tout effacer</option></select></label>
+    <label class="fld" style="margin-top:6px"><textarea data-f="part" placeholder="Détails (sièges, remarques…)">${esc(L.part)}</textarea></label>
     ${B.link===i?`<button class="fill on" data-link>🔗 Leg en cours · mis à jour auto depuis le plan</button>`:`<button class="fill off" data-link>Lier ce leg au plan cabine</button>`}
   </div>`).join("");
   $("legs").querySelectorAll(".leg").forEach(el=>{
@@ -992,6 +1004,8 @@ function renderLegs(){
         if(inp.dataset.f==="de") L.autoDe=false; if(inp.dataset.f==="vol") L.autoVol=false;
         if(inp.dataset.f==="de"||inp.dataset.f==="a") renderLegs(); };
     });
+    el.querySelector("[data-addp]").onchange=e=>{ const v=e.target.value; if(!v) return;
+      if(v==="__clr") L.part=""; else addPart(L,v); sv(); renderLegs(); };
     el.querySelector("[data-link]").onclick=()=>{ if(B.link===i){B.link=null;} else {B.link=i; if(!L.reg||L.reg===cur){ if(occN()>0) fillFromCabin(L);} } lastN=occN(); sv(); renderLegs(); };
   });
 }
@@ -1063,7 +1077,7 @@ try{ const t=localStorage.getItem("atrTab"); if(t==="bf"||t==="st") tabs.querySe
 </script>
 <script>
 {
-const APP_VERSION=17;
+const APP_VERSION=18;
 const $=id=>document.getElementById(id);
 const ls={get:k=>{try{return localStorage.getItem(k);}catch(e){return null;}},set:(k,v)=>{try{localStorage.setItem(k,v);}catch(e){}},del:k=>{try{localStorage.removeItem(k);}catch(e){}}};
 document.querySelectorAll(".appver").forEach(e=>e.textContent=`Version ${APP_VERSION} · 8 déc. 2026`);
