@@ -9,8 +9,8 @@
 <meta name="apple-mobile-web-app-title" content="Cabine ATR">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="apple-touch-icon" href="icon-180.png">
-<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-lagon-180.png">
+<link rel="icon" href="icon-lagon-192.png">
 <style>
   :root{
     --bg:#0b1b2b; --panel:#12273b; --panel2:#18324b; --line:#2a4763;
@@ -171,6 +171,44 @@
   .bact{display:grid;grid-template-columns:1fr 1fr;gap:6px}
   .bact button{padding:13px;border-radius:10px;border:1px solid var(--line);background:var(--panel2);color:var(--txt);font-weight:700;font-size:13.5px}
   .bact .danger{color:#ff8a8a;border-color:#5a2a2a}
+  body.st header>*:not(.tabs){display:none}
+  body.st header{padding-bottom:2px}
+  body.st main{display:none}
+  #settings{display:none;padding:10px 12px 20px;max-width:900px;margin:0 auto}
+  body.st #settings{display:block}
+  body.st #brief{display:none}
+  .shelp{font-size:13px;color:var(--mut);line-height:1.5;margin-top:6px}
+  .shelp b{color:var(--txt)}
+  #lookCard .share{background:none;border:0;padding:0;margin:0;max-width:none}
+  #lookCard .share h3{display:none}
+  #lock{position:fixed;inset:0;z-index:200;background:var(--bg);display:none;align-items:center;justify-content:center}
+  #lock.on{display:flex}
+  .lk{text-align:center;width:300px}
+  .lkT{font-size:20px;font-weight:800;margin-bottom:16px}
+  .dots{display:flex;justify-content:center;gap:14px;margin-bottom:10px}
+  .dots i{width:16px;height:16px;border-radius:50%;border:2px solid var(--txt)}
+  .dots i.f{background:var(--txt)}
+  .lkM{min-height:20px;font-size:13px;color:#ff8a8a;margin-bottom:10px}
+  .pad{display:grid;grid-template-columns:repeat(3,76px);gap:14px;justify-content:center}
+  .pad button{height:76px;border-radius:50%;border:1px solid var(--line);background:var(--panel);color:var(--txt);font-size:28px;font-weight:600}
+  .pad button:active{background:var(--panel2)}
+  .lkx{margin-top:14px;background:none;border:0;color:var(--mut);font-size:14px;padding:6px 10px}
+  #vkb{position:fixed;inset:0;z-index:150;background:rgba(0,0,0,.45);display:none;align-items:flex-end}
+  #vkb.on{display:flex}
+  .vk{width:100%;background:var(--panel);border-top:1px solid var(--line);padding:10px 8px calc(10px + env(safe-area-inset-bottom))}
+  .vkh{display:flex;justify-content:space-between;align-items:center;max-width:900px;margin:0 auto 6px}
+  .vkh b{font-size:13px;color:var(--mut)}
+  .vkh button{background:none;border:0;color:var(--mut);font-size:14px;padding:6px}
+  .vkd{max-width:900px;margin:0 auto 8px;min-height:46px;max-height:120px;overflow:auto;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-size:18px;white-space:pre-wrap;word-break:break-word}
+  .vkd::after{content:"";display:inline-block;width:2px;height:20px;background:#f2b84b;vertical-align:-3px;margin-left:1px;animation:blink 1s steps(1) infinite}
+  @keyframes blink{50%{opacity:0}}
+  .vkr{display:flex;gap:6px;justify-content:center;max-width:900px;margin:0 auto 6px}
+  .vkr button{flex:1;min-width:0;height:54px;border-radius:9px;border:0;background:var(--panel2);color:var(--txt);font-size:20px;font-weight:600;box-shadow:0 1px 0 rgba(0,0,0,.35)}
+  .vkr button:active{background:var(--line)}
+  .vkr button.w2{flex:1.6;font-size:15px}
+  .vkr button.w5{flex:5;font-size:15px}
+  .vkr button.ok{background:#35c47c;color:#00210f;font-size:16px;font-weight:800}
+  .vkr button.on{background:var(--txt);color:var(--bg)}
 </style>
 </head>
 <body>
@@ -239,10 +277,8 @@
       <label class="btn" style="text-align:center;padding:12px 6px;min-height:48px;display:flex;align-items:center;justify-content:center;border-radius:10px">🖼️ Photo de fond<input type="file" id="phIn" accept="image/*" style="display:none"></label>
       <button id="phDel">Retirer la photo</button>
     </div>
-    <div class="themes" id="inMode" style="margin-top:8px"></div>
-    <div style="font-size:11.5px;color:var(--mut);margin-top:6px">Si le clavier ne s'ouvre pas quand tu touches une case, choisis « Fenêtre de saisie ».</div>
   </section>
-  <div style="text-align:center;font-size:11px;color:var(--mut);margin-top:10px">Version 13 · 7 déc. 2026</div>
+  <div class="appver" style="text-align:center;font-size:11px;color:var(--mut);margin-top:10px"></div>
 </main>
 <section id="brief">
   <div class="card">
@@ -277,6 +313,46 @@
     <div class="hint" id="bMsg" style="font-size:12px;color:var(--mut);margin-top:6px"></div>
   </div>
 </section>
+<section id="settings">
+  <div class="card">
+    <h2>⌨️ Saisie du texte</h2>
+    <div class="themes" id="inMode"></div>
+    <div class="shelp">
+      <b>Clavier de l'app</b> : un clavier s'affiche directement dans l'application. Il marche toujours, même quand le clavier de l'iPad ne s'ouvre pas.<br>
+      <b>Clavier iPad</b> : le clavier normal de l'iPad.<br>
+      <b>Fenêtre</b> : une fenêtre de saisie de l'iPad.<br><br>
+      Si le clavier de l'iPad ne s'affiche nulle part, l'iPad croit sûrement qu'un clavier physique est branché : désactive le Bluetooth ou détache l'étui-clavier, ou touche l'icône ⌨︎ qui apparaît en bas à droite de l'écran.
+    </div>
+  </div>
+  <div class="card" id="lookCard"><h2>🎨 Apparence</h2></div>
+  <div class="card">
+    <h2>🔄 Mise à jour</h2>
+    <div class="shelp">Version installée : <b id="vCur"></b> <span id="vNet"></span></div>
+    <div class="bact" style="margin-top:8px"><button id="upBtn">Rechercher et installer la mise à jour</button><button id="upForce">Recharger l'app</button></div>
+    <div class="shelp" id="upMsg"></div>
+  </div>
+  <div class="card">
+    <h2>🔒 Code d'accès</h2>
+    <div class="shelp" id="pinState"></div>
+    <div class="bact" style="margin-top:8px" id="pinBtns"></div>
+    <div class="shelp" style="margin-top:8px">Verrouiller quand je reviens dans l'app après :</div>
+    <div class="themes" id="pinDelay" style="margin-top:6px"></div>
+    <div class="shelp" style="margin-top:8px">Le code empêche quelqu'un d'ouvrir l'app sur ton iPad. Il ne remplace pas le code de l'iPad.</div>
+  </div>
+</section>
+<div id="lock"><div class="lk">
+  <div class="lkT" id="lkT">Code d'accès</div>
+  <div class="dots" id="dots"></div>
+  <div class="lkM" id="lkM"></div>
+  <div class="pad" id="pad"></div>
+  <button class="lkx" id="lkX">Annuler</button>
+  <button class="lkx" id="lkForgot">Code oublié ?</button>
+</div></div>
+<div id="vkb"><div class="vk">
+  <div class="vkh"><b id="vkL"></b><button id="vkC">Annuler</button></div>
+  <div class="vkd" id="vkD"></div>
+  <div id="vkK"></div>
+</div></div>
 
 <div class="ov" id="ov">
   <div class="box">
@@ -824,11 +900,11 @@ const esc=t=>String(t).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;"
 
 // onglets
 const tabs=document.createElement("div");tabs.className="tabs";
-tabs.innerHTML='<button data-v="cab" class="on">✈ Cabine</button><button data-v="bf">📋 Briefing</button>';
+tabs.innerHTML='<button data-v="cab" class="on">✈ Cabine</button><button data-v="bf">📋 Briefing</button><button data-v="st">⚙️ Paramètres</button>';
 document.querySelector("header").prepend(tabs);
 tabs.querySelectorAll("button").forEach(b=>b.onclick=()=>{
   tabs.querySelectorAll("button").forEach(x=>x.classList.toggle("on",x===b));
-  document.body.classList.toggle("bf",b.dataset.v==="bf"); window.scrollTo(0,0);
+  document.body.classList.toggle("bf",b.dataset.v==="bf"); document.body.classList.toggle("st",b.dataset.v==="st"); window.scrollTo(0,0);
   try{localStorage.setItem("atrTab",b.dataset.v);}catch(e){}
   if(b.dataset.v==="bf") renderLegs();
 });
@@ -854,9 +930,9 @@ function renderIms(){
 }
 // équipage + TEM
 const TRI={
-  cdb:["IGR","OPA","HVN","AUR","DTL","FRT","LAL","RBE","CRT","CRD","LEM"],
+  cdb:["IGR","OPA","HVN","AUR","DTL","FRT","LAL","RBE","CRT","CRD","LEM","BND","RSA","VPR","HPL"],
   opl:["BND","VPR","RSA","DLR","HPL","TRA","FUR","PIT","LAU"],
-  rc:["DRI","SLT","ATI","LID","HAT","MAH","ELM","MRK","RHI","TTE","TEV"]};
+  rc:["DRI","SLT","ATI","LID","HAT","MAH","ELM","MRK","RHI","TTE","TEV","NRO"]};
 function renderCrew(){
   $("crew").innerHTML=CREW.map(([k,l])=>{
     const v=B.crew[k]||"";
@@ -980,25 +1056,31 @@ function onCabinChange(){
 const _save=save;
 save=function(){ _save(); onCabinChange(); };
 renderAll2();
-try{ if(localStorage.getItem("atrTab")==="bf") tabs.querySelector('[data-v=bf]').click(); }catch(e){}
+try{ const t=localStorage.getItem("atrTab"); if(t==="bf"||t==="st") tabs.querySelector(`[data-v=${t}]`).click(); }catch(e){}
 }
 </script>
 <script>
 {
-// Saisie par fenêtre (contourne le bug du clavier dans les apps de l'écran d'accueil)
-const KEY="atrInput_v1";
+const APP_VERSION=16;
+const $=id=>document.getElementById(id);
+const ls={get:k=>{try{return localStorage.getItem(k);}catch(e){return null;}},set:(k,v)=>{try{localStorage.setItem(k,v);}catch(e){}},del:k=>{try{localStorage.removeItem(k);}catch(e){}}};
+document.querySelectorAll(".appver").forEach(e=>e.textContent=`Version ${APP_VERSION} · 8 déc. 2026`);
+// déplacer l'apparence dans Paramètres
+const look=$("themes").closest("section"); $("lookCard").appendChild(look);
+
+// ===== Saisie =====
+const KEY="atrInput_v2";
 const standalone=!!(navigator.standalone||(window.matchMedia&&matchMedia("(display-mode: standalone)").matches));
-let mode; try{mode=localStorage.getItem(KEY);}catch(e){}
-if(!mode) mode=standalone?"win":"kb";
+let mode=ls.get(KEY)||(standalone?"app":"kb");
 const SEL='input:not([type]),input[type=text],input[inputmode],textarea';
-const skip=el=>el.closest("#ov")&&!el.closest("#ov textarea");
 function mark(){
   document.querySelectorAll(SEL).forEach(el=>{
-    if(mode==="win"){ if(!el.dataset.pin){el.dataset.pin="1";el.dataset.ro=el.readOnly?"1":"";} el.readOnly=true; el.classList.add("pin"); }
+    if(el.closest("#vkb")) return;
+    if(mode!=="kb"){ if(!el.dataset.pin){el.dataset.pin="1";el.dataset.ro=el.readOnly?"1":"";} el.readOnly=true; el.classList.add("pin"); }
     else if(el.dataset.pin){ el.readOnly=el.dataset.ro==="1"; delete el.dataset.pin; el.classList.remove("pin"); }
   });
 }
-new MutationObserver(()=>{ if(mode==="win") mark(); }).observe(document.body,{childList:true,subtree:true});
+new MutationObserver(()=>{ if(mode!=="kb") mark(); }).observe(document.body,{childList:true,subtree:true});
 function labelOf(el){
   const f=el.closest(".fld"); let t=f&&f.querySelector("span")?f.querySelector("span").textContent:"";
   const leg=el.closest(".leg"); if(leg) t=leg.querySelector(".hd b").textContent+" · "+t;
@@ -1006,26 +1088,142 @@ function labelOf(el){
   if(!t) t=el.placeholder||"Saisie";
   return t;
 }
+function commit(el,v){ el.value=v; el.dispatchEvent(new Event("input",{bubbles:true})); el.dispatchEvent(new Event("change",{bubbles:true})); }
 document.addEventListener("click",e=>{
-  if(mode!=="win") return;
-  const el=e.target.closest(SEL); if(!el||el.dataset.ro==="1") return;
+  if(mode==="kb") return;
+  const el=e.target.closest(SEL); if(!el||el.dataset.ro==="1"||el.closest("#vkb")) return;
   e.preventDefault(); el.blur();
-  const v=window.prompt(labelOf(el),el.value);
-  if(v===null) return;
-  el.value=v;
-  el.dispatchEvent(new Event("input",{bubbles:true}));
-  el.dispatchEvent(new Event("change",{bubbles:true}));
+  if(mode==="win"){ const v=window.prompt(labelOf(el),el.value); if(v!==null) commit(el,v); }
+  else openVK(el);
 },true);
-const box=document.getElementById("inMode");
+
+// ===== Clavier de l'app =====
+const L1=[["A","Z","E","R","T","Y","U","I","O","P"],["Q","S","D","F","G","H","J","K","L","M"],["⇧","W","X","C","V","B","N","'","⌫"],["123",",","espace",".","OK"]];
+const N1=[["1","2","3","4","5","6","7","8","9","0"],["-","/",":","(",")","+","=","?","!","°"],["ABC","é","è","ê","à","ç","ù","@","⌫"],["↵",",","espace",".","OK"]];
+let vkEl=null, vkVal="", vkLayer="abc", vkCaps=true, vkLock=false, vkMulti=false, vkNum=false;
+function openVK(el){
+  vkEl=el; vkVal=el.value||""; vkMulti=el.tagName==="TEXTAREA";
+  vkNum=el.getAttribute("inputmode")==="numeric";
+  vkLayer=vkNum?"123":"abc";
+  vkLock=!vkMulti; vkCaps=vkLock||autoCap();
+  $("vkL").textContent=labelOf(el); $("vkb").classList.add("on"); drawVK();
+}
+function autoCap(){ return vkMulti&&(vkVal===""||/[.!?\n]\s*$/.test(vkVal)); }
+function drawVK(){
+  $("vkD").textContent=vkVal;
+  const rows=vkLayer==="abc"?L1:N1;
+  $("vkK").innerHTML=rows.map(r=>`<div class="vkr">${r.map(k=>{
+    let cls=""; if(k==="espace")cls="w5"; else if(["⇧","⌫","123","ABC","↵"].includes(k))cls="w2"; else if(k==="OK")cls="w2 ok";
+    if(k==="⇧"&&(vkCaps||vkLock))cls+=" on";
+    let lab=k; if(vkLayer==="abc"&&k.length===1&&/[A-Z]/.test(k)&&!vkCaps) lab=k.toLowerCase();
+    if(k==="⇧"&&vkLock) lab="⇪";
+    if(k==="↵"&&!vkMulti) return `<button class="${cls}" data-k="" style="visibility:hidden"></button>`;
+    return `<button class="${cls}" data-k="${k}">${lab}</button>`;}).join("")}</div>`).join("");
+  const d=$("vkD"); d.scrollTop=d.scrollHeight;
+}
+$("vkK").addEventListener("click",e=>{
+  const b=e.target.closest("button"); if(!b||!b.dataset.k) return; const k=b.dataset.k;
+  if(k==="OK"){ commit(vkEl,vkVal); closeVK(); return; }
+  if(k==="⌫") vkVal=vkVal.slice(0,-1);
+  else if(k==="espace") vkVal+=" ";
+  else if(k==="↵") vkVal+="\n";
+  else if(k==="123"){ vkLayer="123"; }
+  else if(k==="ABC"){ vkLayer="abc"; }
+  else if(k==="⇧"){ if(vkLock){vkLock=false;vkCaps=false;} else if(vkCaps){vkLock=true;} else vkCaps=true; }
+  else { let c=k; if(vkLayer==="abc"&&/[A-Z]/.test(k)&&!vkCaps) c=k.toLowerCase(); vkVal+=c; if(vkLayer==="abc"&&!vkLock) vkCaps=false; }
+  if(!vkLock&&vkLayer==="abc"&&k!=="⇧") vkCaps=vkCaps||autoCap();
+  drawVK();
+});
+function closeVK(){ $("vkb").classList.remove("on"); vkEl=null; }
+$("vkC").onclick=closeVK;
+
+const box=$("inMode");
 function renderMode(){
-  box.innerHTML=`<button data-m="kb" style="background:var(--panel2);color:var(--txt)">⌨️ Clavier direct</button><button data-m="win" style="background:var(--panel2);color:var(--txt)">🪟 Fenêtre de saisie</button>`;
+  const opts=[["app","🔤 Clavier de l'app"],["kb","⌨️ Clavier iPad"],["win","🪟 Fenêtre"]];
+  box.innerHTML=opts.map(([m,l])=>`<button data-m="${m}" style="background:var(--panel2);color:var(--txt)">${l}</button>`).join("");
   box.querySelectorAll("button").forEach(b=>{ b.classList.toggle("on",b.dataset.m===mode);
-    b.onclick=()=>{ mode=b.dataset.m; try{localStorage.setItem(KEY,mode);}catch(e){} mark(); renderMode(); }; });
+    b.onclick=()=>{ mode=b.dataset.m; ls.set(KEY,mode); mark(); renderMode(); }; });
 }
 renderMode(); mark();
+
+// ===== Mise à jour =====
+$("vCur").textContent=APP_VERSION;
+async function netVersion(){
+  const r=await fetch("index.html?check="+Date.now(),{cache:"no-store"}); const t=await r.text();
+  const m=t.match(/const APP_VERSION=(\d+)/); return m?+m[1]:null;
+}
+$("upBtn").onclick=async()=>{
+  const msg=$("upMsg");
+  if(navigator.onLine===false){ msg.textContent="Pas de connexion : connecte-toi à la wifi ou au partage de connexion, puis réessaie."; return; }
+  msg.textContent="Recherche…";
+  try{
+    const v=await netVersion();
+    if(v==null){ msg.textContent="Impossible de lire la version en ligne."; return; }
+    $("vNet").textContent=`· en ligne : ${v}`;
+    if(v<=APP_VERSION){ msg.textContent="✓ Ton app est à jour."; return; }
+    msg.textContent=`Version ${v} trouvée, installation…`;
+    const reg=navigator.serviceWorker&&await navigator.serviceWorker.getRegistration();
+    if(reg){ await reg.update(); }
+    setTimeout(()=>location.reload(),1500);
+  }catch(e){ msg.textContent="Pas de réponse du site. Vérifie la connexion et réessaie."; }
+};
+$("upForce").onclick=async()=>{ try{const reg=navigator.serviceWorker&&await navigator.serviceWorker.getRegistration(); if(reg) await reg.update();}catch(e){} location.reload(); };
+
+// ===== Code d'accès =====
+const PK="atrPin_v1", DK="atrPinDelay_v1", HK="atrHidden_v1";
+async function hash(s){ try{ const b=await crypto.subtle.digest("SHA-256",new TextEncoder().encode("cabine-atr:"+s)); return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,"0")).join(""); }
+  catch(e){ let h=0; for(const c of "cabine-atr:"+s) h=(h*31+c.charCodeAt(0))|0; return "x"+h; } }
+let pin="", lockMode=null, firstPin="", onDone=null;
+function showLock(m){ lockMode=m; pin=""; $("lock").classList.add("on");
+  $("lkT").textContent={unlock:"Code d'accès",set1:"Choisis un code à 4 chiffres",set2:"Confirme le code",old:"Code actuel"}[m];
+  $("lkX").style.display=m==="unlock"?"none":""; $("lkForgot").style.display=m==="unlock"?"":"none";
+  $("lkM").textContent=""; drawLock(); }
+function drawLock(){ $("dots").innerHTML=[0,1,2,3].map(i=>`<i class="${i<pin.length?"f":""}"></i>`).join("");
+  $("pad").innerHTML=["1","2","3","4","5","6","7","8","9","","0","⌫"].map(k=>k?`<button data-k="${k}">${k}</button>`:"<span></span>").join(""); }
+$("pad").addEventListener("click",async e=>{
+  const b=e.target.closest("button"); if(!b) return;
+  if(b.dataset.k==="⌫") pin=pin.slice(0,-1); else if(pin.length<4) pin+=b.dataset.k;
+  drawLock(); if(pin.length<4) return;
+  const h=await hash(pin);
+  if(lockMode==="unlock"||lockMode==="old"){
+    if(h===ls.get(PK)){ $("lock").classList.remove("on"); const f=onDone; onDone=null; if(f) f(); }
+    else{ $("lkM").textContent="Code incorrect"; pin=""; setTimeout(drawLock,250); }
+  } else if(lockMode==="set1"){ firstPin=h; showLock("set2"); }
+  else if(lockMode==="set2"){
+    if(h===firstPin){ ls.set(PK,h); $("lock").classList.remove("on"); renderPin(); }
+    else{ showLock("set1"); $("lkM").textContent="Les deux codes ne correspondent pas, recommence."; }
+  }
+});
+$("lkX").onclick=()=>{ $("lock").classList.remove("on"); onDone=null; };
+let forgotArm=0;
+$("lkForgot").onclick=()=>{
+  if(!forgotArm){ forgotArm=1; $("lkM").textContent="Touche encore « Code oublié ? » pour tout effacer (plan, briefing et code)."; setTimeout(()=>forgotArm=0,5000); return; }
+  try{ ["atrCabin_v1","atrBrief_v1",PK].forEach(k=>localStorage.removeItem(k)); }catch(e){}
+  location.reload();
+};
+function renderPin(){
+  const has=!!ls.get(PK);
+  $("pinState").innerHTML=has?"<b>Code activé.</b> Il est demandé à l'ouverture de l'app.":"Aucun code : l'app s'ouvre directement.";
+  $("pinBtns").innerHTML=has?`<button id="pChg">Changer le code</button><button id="pOff" class="danger">Désactiver le code</button>`:`<button id="pOn">Activer un code d'accès</button>`;
+  if(has){ $("pChg").onclick=()=>{ onDone=()=>showLock("set1"); showLock("old"); };
+           $("pOff").onclick=()=>{ onDone=()=>{ls.del(PK);renderPin();}; showLock("old"); }; }
+  else $("pOn").onclick=()=>showLock("set1");
+  const d=ls.get(DK)||"0";
+  $("pinDelay").innerHTML=[["0","Immédiatement"],["5","5 min"],["30","30 min"]].map(([v,l])=>`<button data-d="${v}" class="${v===d?"on":""}" style="background:var(--panel2);color:var(--txt)">${l}</button>`).join("");
+  $("pinDelay").querySelectorAll("button").forEach(b=>b.onclick=()=>{ls.set(DK,b.dataset.d);renderPin();});
+}
+renderPin();
+if(ls.get(PK)) showLock("unlock");
+document.addEventListener("visibilitychange",()=>{
+  if(document.hidden){ ls.set(HK,String(Date.now())); return; }
+  if(!ls.get(PK)||$("lock").classList.contains("on")) return;
+  const t=+(ls.get(HK)||0), d=+(ls.get(DK)||0)*60000;
+  if(Date.now()-t>=d) { closeVK(); showLock("unlock"); }
+});
 }
 </script>
 </body>
+
 
 
 </html>

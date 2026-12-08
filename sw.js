@@ -1,5 +1,5 @@
-const C="cabine-atr-v6";
-const F=["./","./index.html","./manifest.webmanifest","./icon-180.png","./icon-192.png","./icon-512.png","./pdf.min.js","./pdf.worker.min.js"];
+const C="cabine-atr-v7";
+const F=["./","./index.html","./manifest.webmanifest","./icon-lagon-180.png","./icon-lagon-192.png","./icon-lagon-512.png","./pdf.min.js","./pdf.worker.min.js"];
 self.addEventListener("install",e=>{
   e.waitUntil(caches.open(C).then(c=>Promise.all(F.map(u=>fetch(new Request(u,{cache:"reload"})).then(r=>{if(r.ok)return c.put(u,r);}).catch(()=>{})))));
   self.skipWaiting();
