@@ -156,6 +156,7 @@
   <div class="foot">
     <button class="danger" id="reset">Nouveau vol (tout effacer)</button>
   </div>
+  <div style="text-align:center;font-size:11px;color:var(--mut);margin-top:10px">Version 6 · 7 déc. 2026</div>
   <section class="share">
     <h3>Partager &amp; importer</h3>
     <div class="sgrid">
@@ -405,7 +406,7 @@ document.getElementById("reset").onclick=(e)=>{
 document.getElementById("flt").oninput=e=>{data().flt=e.target.value;save();};
 
 renderAll();
-if("serviceWorker" in navigator){navigator.serviceWorker.register("sw.js").catch(()=>{});}
+if("serviceWorker" in navigator){navigator.serviceWorker.register("sw.js",{updateViaCache:"none"}).then(r=>r.update()).catch(()=>{});}
 </script>
 <script>
 {
