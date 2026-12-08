@@ -121,6 +121,7 @@
   .themes button{flex:1;min-width:84px;padding:10px 6px;border-radius:10px;border:2px solid var(--line);font-weight:700;font-size:12.5px}
   .themes button.on{border-color:#f2b84b}
   input,textarea,select{-webkit-user-select:text!important;user-select:text!important;touch-action:manipulation}
+  .pin{cursor:text}
   .tabs{display:flex;gap:6px;margin-bottom:8px}
   .tabs button{flex:1;padding:10px;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--mut);font-weight:800;font-size:14px}
   .tabs button.on{background:var(--txt);color:var(--bg);border-color:var(--txt)}
@@ -238,8 +239,10 @@
       <label class="btn" style="text-align:center;padding:12px 6px;min-height:48px;display:flex;align-items:center;justify-content:center;border-radius:10px">🖼️ Photo de fond<input type="file" id="phIn" accept="image/*" style="display:none"></label>
       <button id="phDel">Retirer la photo</button>
     </div>
+    <div class="themes" id="inMode" style="margin-top:8px"></div>
+    <div style="font-size:11.5px;color:var(--mut);margin-top:6px">Si le clavier ne s'ouvre pas quand tu touches une case, choisis « Fenêtre de saisie ».</div>
   </section>
-  <div style="text-align:center;font-size:11px;color:var(--mut);margin-top:10px">Version 10 · 7 déc. 2026</div>
+  <div style="text-align:center;font-size:11px;color:var(--mut);margin-top:10px">Version 13 · 7 déc. 2026</div>
 </main>
 <section id="brief">
   <div class="card">
@@ -850,9 +853,22 @@ function renderIms(){
   else{f.className="fit";f.textContent=`FIT TO FLY ? (${vals.filter(Boolean).length}/6)`;}
 }
 // équipage + TEM
+const TRI={
+  cdb:["IGR","OPA","HVN","AUR","DTL","FRT","LAL","RBE","CRT","CRD","LEM"],
+  opl:["BND","VPR","RSA","DLR","HPL","TRA","FUR","PIT","LAU"],
+  rc:["DRI","SLT","ATI","LID","HAT","MAH","ELM","MRK","RHI","TTE","TEV"]};
 function renderCrew(){
-  $("crew").innerHTML=CREW.map(([k,l])=>`<label class="fld"><span>${l}</span><input data-c="${k}" ${k==="date"?'type="date"':'autocapitalize="characters"'} value="${esc(B.crew[k]||"")}"></label>`).join("");
+  $("crew").innerHTML=CREW.map(([k,l])=>{
+    const v=B.crew[k]||"";
+    if(TRI[k]){ const list=[...TRI[k]].sort(); if(v&&!list.includes(v)) list.push(v);
+      return `<label class="fld"><span>${l}</span><select data-c="${k}"><option value="">—</option>${list.map(t=>`<option${t===v?" selected":""}>${esc(t)}</option>`).join("")}<option value="__autre">Autre…</option></select></label>`; }
+    return `<label class="fld"><span>${l}</span><input data-c="${k}" ${k==="date"?'type="date"':'autocapitalize="characters"'} value="${esc(v)}"></label>`;
+  }).join("");
   $("crew").querySelectorAll("input").forEach(i=>i.oninput=()=>{B.crew[i.dataset.c]=i.value;sv();});
+  $("crew").querySelectorAll("select").forEach(sl=>sl.onchange=()=>{
+    let v=sl.value;
+    if(v==="__autre"){ const t=window.prompt(`${sl.dataset.c.toUpperCase()} : trigramme`,""); v=t?t.trim().toUpperCase().slice(0,5):(B.crew[sl.dataset.c]||""); }
+    B.crew[sl.dataset.c]=v; sv(); renderCrew(); });
   document.querySelectorAll("#brief textarea[data-k]").forEach(t=>{t.value=B[t.dataset.k]||"";t.oninput=()=>{B[t.dataset.k]=t.value;sv();};});
 }
 // legs
@@ -861,12 +877,16 @@ const ftOf=L=>{ if(!L.d||!L.ar) return ""; const [h1,m1]=L.d.split(":").map(Numb
 const num=v=>v===""||v==null?null:parseInt(v,10);
 function legWarn(L){ const parts=[L.p,L.y,L.ob,L.oc].map(num); if(num(L.pax)==null||parts.every(x=>x==null)) return "";
   const s=parts.reduce((a,b)=>a+(b||0),0); return s!==num(L.pax)?`⚠ P+Y+OB+OC = ${s} ≠ TTL PAX ${L.pax}`:""; }
+const APT=["PPT","MOZ","HUH","RFP","BOB","RGI","FAV","AUQ","NHV"];
+function apSel(f,v){ const list=[...APT]; if(v&&!list.includes(v)) list.push(v);
+  return `<select data-f="${f}"><option value="">—</option>${list.map(c=>`<option${c===v?" selected":""}>${esc(c)}</option>`).join("")}<option value="__autre">Autre…</option></select>`; }
 function renderLegs(){
+  if(!B.legs[0].de){ B.legs[0].de="PPT"; sv(); }
   const regs=ACFT.map(a=>a.reg);
   $("legs").innerHTML=B.legs.map((L,i)=>`<div class="leg${B.link===i?" lk":""}" data-i="${i}">
     <div class="hd"><b>Leg ${i+1}</b><span style="font-size:12px;color:var(--mut)">${L.de||L.a?esc((L.de||"…")+" → "+(L.a||"…")):""}</span></div>
-    <div class="g3"><label class="fld"><span>DE</span><input data-f="de" maxlength="3" autocapitalize="characters" placeholder="${i===0?"PPT":""}" value="${esc(L.de)}"></label>
-      <label class="fld"><span>À</span><input data-f="a" maxlength="3" autocapitalize="characters" value="${esc(L.a)}"></label>
+    <div class="g3"><label class="fld"><span>DE</span>${apSel("de",L.de)}</label>
+      <label class="fld"><span>À</span>${apSel("a",L.a)}</label>
       <label class="fld"><span>N° VOL</span><input data-f="vol" autocapitalize="characters" value="${esc(L.vol)}"></label></div>
     <div class="g3"><label class="fld"><span>F-O…</span><select data-f="reg"><option value=""></option>${regs.map(r=>`<option${L.reg===r?" selected":""}>${r}</option>`).join("")}</select></label>
       <label class="fld"><span>D</span><input data-f="d" type="time" value="${esc(L.d)}"></label>
@@ -885,11 +905,14 @@ function renderLegs(){
     const i=+el.dataset.i, L=B.legs[i];
     el.querySelectorAll("[data-f]").forEach(inp=>{
       const ev=inp.tagName==="SELECT"?"onchange":"oninput";
-      inp[ev]=()=>{ let v=inp.value; if(["de","a","vol"].includes(inp.dataset.f)) {v=v.toUpperCase(); if(inp.value!==v){const p=inp.selectionStart;inp.value=v;try{inp.setSelectionRange(p,p);}catch(e){}}}
+      inp[ev]=()=>{ let v=inp.value;
+        if(v==="__autre"){ const t=window.prompt(inp.dataset.f==="de"?"Départ (code)":"Arrivée (code)",""); v=t?t.trim().toUpperCase().slice(0,4):(L[inp.dataset.f]||""); inp.value=v; }
+        if(["de","a","vol"].includes(inp.dataset.f)) {v=v.toUpperCase(); if(inp.value!==v){const p=inp.selectionStart;inp.value=v;try{inp.setSelectionRange(p,p);}catch(e){}}}
         L[inp.dataset.f]=v; sv(); el.querySelector("[data-ft]").textContent=ftOf(L)||"–"; el.querySelector("[data-w]").textContent=legWarn(L);
         if(inp.dataset.f==="de"||inp.dataset.f==="a") el.querySelector(".hd span").textContent=(L.de||L.a)?(L.de||"…")+" → "+(L.a||"…"):"";
         if(inp.dataset.f==="a"&&B.legs[i+1]&&(!B.legs[i+1].de||B.legs[i+1].autoDe)&&v.length===3){ B.legs[i+1].de=v; B.legs[i+1].autoDe=true; sv(); const nx=$("legs").querySelector(`.leg[data-i="${i+1}"] [data-f=de]`); if(nx) nx.value=v; }
-        if(inp.dataset.f==="de") L.autoDe=false; if(inp.dataset.f==="vol") L.autoVol=false; };
+        if(inp.dataset.f==="de") L.autoDe=false; if(inp.dataset.f==="vol") L.autoVol=false;
+        if(inp.dataset.f==="de"||inp.dataset.f==="a") renderLegs(); };
     });
     el.querySelector("[data-link]").onclick=()=>{ if(B.link===i){B.link=null;} else {B.link=i; if(!L.reg||L.reg===cur){ if(occN()>0) fillFromCabin(L);} } lastN=occN(); sv(); renderLegs(); };
   });
@@ -958,6 +981,48 @@ const _save=save;
 save=function(){ _save(); onCabinChange(); };
 renderAll2();
 try{ if(localStorage.getItem("atrTab")==="bf") tabs.querySelector('[data-v=bf]').click(); }catch(e){}
+}
+</script>
+<script>
+{
+// Saisie par fenêtre (contourne le bug du clavier dans les apps de l'écran d'accueil)
+const KEY="atrInput_v1";
+const standalone=!!(navigator.standalone||(window.matchMedia&&matchMedia("(display-mode: standalone)").matches));
+let mode; try{mode=localStorage.getItem(KEY);}catch(e){}
+if(!mode) mode=standalone?"win":"kb";
+const SEL='input:not([type]),input[type=text],input[inputmode],textarea';
+const skip=el=>el.closest("#ov")&&!el.closest("#ov textarea");
+function mark(){
+  document.querySelectorAll(SEL).forEach(el=>{
+    if(mode==="win"){ if(!el.dataset.pin){el.dataset.pin="1";el.dataset.ro=el.readOnly?"1":"";} el.readOnly=true; el.classList.add("pin"); }
+    else if(el.dataset.pin){ el.readOnly=el.dataset.ro==="1"; delete el.dataset.pin; el.classList.remove("pin"); }
+  });
+}
+new MutationObserver(()=>{ if(mode==="win") mark(); }).observe(document.body,{childList:true,subtree:true});
+function labelOf(el){
+  const f=el.closest(".fld"); let t=f&&f.querySelector("span")?f.querySelector("span").textContent:"";
+  const leg=el.closest(".leg"); if(leg) t=leg.querySelector(".hd b").textContent+" · "+t;
+  if(!t&&el.id==="flt") t="N° de vol";
+  if(!t) t=el.placeholder||"Saisie";
+  return t;
+}
+document.addEventListener("click",e=>{
+  if(mode!=="win") return;
+  const el=e.target.closest(SEL); if(!el||el.dataset.ro==="1") return;
+  e.preventDefault(); el.blur();
+  const v=window.prompt(labelOf(el),el.value);
+  if(v===null) return;
+  el.value=v;
+  el.dispatchEvent(new Event("input",{bubbles:true}));
+  el.dispatchEvent(new Event("change",{bubbles:true}));
+},true);
+const box=document.getElementById("inMode");
+function renderMode(){
+  box.innerHTML=`<button data-m="kb" style="background:var(--panel2);color:var(--txt)">⌨️ Clavier direct</button><button data-m="win" style="background:var(--panel2);color:var(--txt)">🪟 Fenêtre de saisie</button>`;
+  box.querySelectorAll("button").forEach(b=>{ b.classList.toggle("on",b.dataset.m===mode);
+    b.onclick=()=>{ mode=b.dataset.m; try{localStorage.setItem(KEY,mode);}catch(e){} mark(); renderMode(); }; });
+}
+renderMode(); mark();
 }
 </script>
 </body>
