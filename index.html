@@ -420,7 +420,7 @@ const CFG={
     zones:[{id:"OA",from:1,to:5},{id:"OB",from:6,to:12},{id:"OC",from:13,to:18}],
     dottedAfter:null
   },
-  B:{ // F-OORA / F-OPOE
+  B:{ // F-OORA / F-OPOE / F-OITI
     label:"ATR 72-600 · 68 sièges · A B | C D (pas de rangs 4 et 13)",
     L:["A","B"],R:["C","D"],
     rows:[1,2,3,5,6,7,8,9,10,11,12,14,15,16,17,18,19],
@@ -431,7 +431,7 @@ const CFG={
     dottedAfter:3
   }
 };
-const ACFT=[{reg:"F-OREV",cfg:"A"},{reg:"F-OORA",cfg:"B"},{reg:"F-OPOE",cfg:"B"}];
+const ACFT=[{reg:"F-OREV",cfg:"A"},{reg:"F-OORA",cfg:"B"},{reg:"F-OPOE",cfg:"B"},{reg:"F-OITI",cfg:"B"}];
 const TAGS=[
   {id:"INF",c:"#e0457f",d:"Bébé sur genoux"},
   {id:"VIP",c:"#9b6bff",d:"VIP"},
@@ -820,7 +820,7 @@ function parseManifest(lines){
 }
 function headerInfo(text){
   const T=text.toUpperCase().replace(/[\u00AD\u2010-\u2014]/g,"-");
-  let reg=null; const r=T.match(/F-?\s?O\s?(REV|ORA|POE)\b/); if(r) reg="F-O"+r[1];
+  let reg=null; const r=T.match(/F-?\s?O\s?(REV|ORA|POE|ITI)\b/); if(r) reg="F-O"+r[1];
   let flt=""; const f=T.match(/\b(?:FLIGHT|FLT)\s*(?:NO|N°|NUMBER|NBR)?\.?\s*:?\s*([A-Z]{2}\s?\d{2,4})\b/); if(f) flt=f[1].replace(/\s/g,"");
   const dt=T.match(/FLIGHT DATE\s*:?\s*(\d{2}[A-Z]{3})/); if(dt) flt=[flt,dt[1]].filter(Boolean).join(" ");
   const rt=T.match(/ROUTE\s*:?\s*([A-Z]{3}(?:\s*-\s*[A-Z]{3})+)/); const route=rt?rt[1].replace(/\s/g,""):"";
@@ -1185,7 +1185,7 @@ renderAll2();
 </script>
 <script>
 {
-const APP_VERSION=25;
+const APP_VERSION=26;
 const $=id=>document.getElementById(id);
 const ls={get:k=>{try{return localStorage.getItem(k);}catch(e){return null;}},set:(k,v)=>{try{localStorage.setItem(k,v);}catch(e){}},del:k=>{try{localStorage.removeItem(k);}catch(e){}}};
 document.querySelectorAll(".appver").forEach(e=>e.textContent=`Version ${APP_VERSION}`);
