@@ -2,6 +2,9 @@
 
 Les versions les plus récentes sont en haut. Le numéro de version s'affiche tout en bas de l'onglet Cabine.
 
+## Version 29 — 24 décembre 2026
+- La rubrique **Trigrammes équipage** s'ouvre et se ferme d'un toucher, avec le nombre de trigrammes CDB, OPL et RC affiché.
+
 ## Version 28 — 24 décembre 2026
 - La rubrique **Nouveautés** s'ouvre et se ferme d'un toucher.
 
