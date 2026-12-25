@@ -2,6 +2,10 @@
 
 Les versions les plus récentes sont en haut. Le numéro de version s'affiche tout en bas de l'onglet Cabine.
 
+## Versions 30 et 31 — 24 décembre 2026
+- Briefing : dans la case **Rappel sécu**, bouton **Joindre un document** pour importer et consulter les PDF ou photos, même hors connexion.
+- ☆ pour marquer le rappel du jour.
+
 ## Version 29 — 24 décembre 2026
 - La rubrique **Trigrammes équipage** s'ouvre et se ferme d'un toucher, avec le nombre de trigrammes CDB, OPL et RC affiché.
 

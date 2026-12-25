@@ -206,6 +206,26 @@
   .shelp b{color:var(--txt)}
   #lookCard .share{background:none;border:0;padding:0;margin:0;max-width:none}
   #lookCard .share h3{display:none}
+  .dcup{display:block;text-align:center;padding:12px;margin-top:6px;border-radius:10px;border:1px dashed #4b86bb;background:var(--panel2);color:var(--txt);font-weight:700;font-size:14px;cursor:pointer;min-height:48px}
+  #dcList{display:grid;gap:6px;margin-top:8px}
+  .dcr{display:grid;grid-template-columns:minmax(0,1fr) 44px 56px;gap:6px;align-items:stretch}
+  .dco{display:flex;gap:10px;align-items:center;text-align:left;background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:10px 12px;color:var(--txt);min-height:52px;min-width:0}
+  .dcr.day .dco{border-color:#f2b84b}
+  .dci{font-size:22px;flex:none}
+  .dct{display:flex;flex-direction:column;min-width:0}
+  .dct b{font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--txt)}
+  .dco span{opacity:1}
+  .dct small{font-size:12px;color:var(--mut)}
+  .dcb{border-radius:10px;border:1px solid var(--line);background:var(--panel2);color:var(--txt);font-size:18px;font-weight:700}
+  .dcx{color:#ff8a8a;font-size:14px}
+  .dcx.arm{background:#5a2a2a;color:#fff;font-size:12px}
+  #docv{position:fixed;inset:0;z-index:140;background:var(--bg);display:none;flex-direction:column}
+  #docv.on{display:flex}
+  .dvh{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:calc(10px + env(safe-area-inset-top)) 14px 10px;border-bottom:1px solid var(--line);background:var(--panel)}
+  .dvh b{font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .dvh button{padding:10px 16px;border-radius:9px;border:1px solid var(--line);background:var(--panel2);color:var(--txt);font-weight:700;flex:none}
+  #dvB{flex:1;overflow:auto;-webkit-overflow-scrolling:touch;padding:8px;display:flex;flex-direction:column;align-items:center;gap:8px}
+  #dvB img,#dvB canvas{max-width:100%;background:#fff;border-radius:4px;box-shadow:0 2px 10px rgba(0,0,0,.3)}
   #upBan{position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:120;display:none;align-items:center;gap:8px;background:#1f4a73;color:#fff;border:1px solid #4b86bb;border-radius:12px;padding:10px 12px;box-shadow:0 6px 20px rgba(0,0,0,.35);font-size:14px;font-weight:600;max-width:640px;margin:0 auto}
   #upBan.on{display:flex}
   #upBan span{flex:1}
@@ -332,7 +352,11 @@
     <h2>TEM et rappel sécu</h2>
     <div class="crew" style="grid-template-columns:repeat(2,minmax(0,1fr))">
       <label class="fld"><span>TEM</span><textarea data-k="tem" placeholder="Menaces, erreurs, météo…"></textarea></label>
-      <label class="fld"><span>RAPPEL SÉCU</span><textarea data-k="secu" placeholder="Point sécurité du jour…"></textarea></label>
+      <div class="fld"><label class="fld"><span>RAPPEL SÉCU <small id="dcN" style="font-weight:600"></small></span><textarea data-k="secu" placeholder="Point sécurité du jour…"></textarea></label>
+        <label class="dcup">📎 Joindre un document (PDF ou photo)<input type="file" id="dcIn" accept="application/pdf,.pdf,image/*" multiple hidden></label>
+        <div id="dcList"></div>
+        <div class="shelp" id="dcMsg" style="font-size:12px">Reste sur cet iPad, s'ouvre sans réseau. ☆ = rappel du jour.</div>
+      </div>
     </div>
   </div>
   <div class="card">
@@ -404,6 +428,7 @@
     <div class="shelp" style="margin-top:8px">Le code empêche quelqu'un d'ouvrir l'app sur ton iPad. Il ne remplace pas le code de l'iPad.</div>
   </div>
 </section>
+<div id="docv"><div class="dvh"><b id="dvT"></b><button id="dvX">Fermer</button></div><div id="dvB"></div></div>
 <div id="upBan"><span id="upBanT"></span><button id="upBanGo">Mettre à jour</button><button id="upBanX">Plus tard</button></div>
 <div id="lock"><div class="lk">
   <div class="lkT" id="lkT">Code d'accès</div>
@@ -1205,7 +1230,7 @@ renderAll2();
 </script>
 <script>
 {
-const APP_VERSION=29;
+const APP_VERSION=31;
 const $=id=>document.getElementById(id);
 const ls={get:k=>{try{return localStorage.getItem(k);}catch(e){return null;}},set:(k,v)=>{try{localStorage.setItem(k,v);}catch(e){}},del:k=>{try{localStorage.removeItem(k);}catch(e){}}};
 document.querySelectorAll(".appver").forEach(e=>e.textContent=`Version ${APP_VERSION}`);
@@ -1327,7 +1352,7 @@ $("triPaste").onclick=async()=>{
 };
 
 // ===== Nouveautés =====
-const NV=[{"t": "Version 29", "d": "2026-12-24", "i": ["La rubrique Trigrammes équipage s'ouvre et se ferme d'un toucher, avec le nombre de trigrammes CDB, OPL et RC affiché."]}, {"t": "Version 28", "d": "2026-12-24", "i": ["La rubrique Nouveautés s'ouvre et se ferme d'un toucher."]}, {"t": "Version 27", "d": "2026-12-24", "i": ["Rubrique Nouveautés dans les Paramètres : l'historique des mises à jour, regroupé par mois.", "Après chaque mise à jour, l'app affiche une fois ce qui a changé."]}, {"t": "Version 26", "d": "2026-12-21", "i": ["Ajout du nouvel ATR 72-600 F-OITI, même configuration que le F-OPOE (68 sièges)."]}, {"t": "Version 25", "d": "2026-12-16", "i": ["Rubrique À propos dans les Paramètres : outil personnel non officiel, le manifeste et la documentation Air Moana font foi.", "Mention « outil non officiel » en bas de l'onglet Cabine.", "Ajout de la présentation (README) et de la fiche sécurité (SECURITY) du projet.", "Nouveau dépôt GitHub propre, sans l'ancien historique."]}, {"t": "Version 24", "d": "2026-12-16", "i": ["Bandeau de mise à jour automatique : l'app prévient quand une nouvelle version est disponible."]}, {"t": "Version 23", "d": "2026-12-16", "i": ["Nouvel ordre des onglets : Briefing, Cabine, Paramètres. L'app s'ouvre sur le dernier onglet utilisé."]}, {"t": "Version 22", "d": "2026-12-16", "i": ["Partager l'app à un collègue : QR code d'installation et lien à envoyer, dans les Paramètres."]}, {"t": "Version 21", "d": "2026-12-16", "i": ["Bouton Coller les trigrammes copiés pour remplir les listes CDB, OPL et RC d'un coup."]}, {"t": "Version 20", "d": "2026-12-16", "i": ["Noms des passagers lus dans le manifeste : appui long sur un siège ou mode 👤 Infos pour voir la fiche passager.", "Liste des passagers triée par siège.", "Noms gardés 12 h maximum, effacés au « Nouveau vol », jamais partagés."]}, {"t": "Version 19", "d": "2026-12-14", "i": ["Les trigrammes de l'équipage ne sont plus dans le code public : ils se saisissent dans les Paramètres et restent sur l'iPad."]}, {"t": "Version 18", "d": "2026-12-07", "i": ["Briefing : TTL PAX, OA (P et Y), OB et OC se choisissent dans des listes.", "Liste des particularités à ajouter (WCHR, WCHS, WCHC, UM, INF, CHD, VIP, EM, MEDA, BLND, DEAF, DEPA, DEPU)."]}, {"t": "Version 17", "d": "2026-12-07", "i": ["Protection de la page : aucune connexion vers un autre site.", "Code d'accès bloqué progressivement après 5 erreurs."]}, {"t": "Versions 15 et 16", "d": "2026-12-07", "i": ["Mise à jour des listes de trigrammes (pilotes promus CDB)."]}, {"t": "Version 14", "d": "2026-12-07", "i": ["Nouvel onglet Paramètres.", "Clavier intégré à l'app, pour les iPad où le clavier ne s'ouvre pas.", "Bouton de mise à jour, code d'accès, nouvelle icône Lagon."]}, {"t": "Version 13", "d": "2026-12-07", "i": ["Départs et arrivées des legs en liste (PPT, MOZ, HUH, RFP, BOB, RGI, FAV, AUQ, NHV)."]}, {"t": "Version 12", "d": "2026-12-07", "i": ["Listes de trigrammes pour CDB, OPL et RC."]}, {"t": "Versions 10 et 11", "d": "2026-12-07", "i": ["Corrections pour le clavier de l'iPad et ajout de la fenêtre de saisie."]}, {"t": "Version 9", "d": "2026-12-07", "i": ["Le leg en cours du briefing se remplit tout seul à partir du plan cabine."]}, {"t": "Version 8", "d": "2026-12-07", "i": ["Nouvel onglet Briefing : avant le vol, I'M SAFE, équipage, TEM et rappel sécu, 6 legs avec temps de vol calculé."]}, {"t": "Version 7", "d": "2026-12-07", "i": ["Thèmes de couleurs et photo de fond."]}, {"t": "Version 6", "d": "2026-12-07", "i": ["Mises à jour plus fiables et numéro de version affiché."]}, {"t": "Version 5", "d": "2026-12-07", "i": ["Zone P (rangs 1 à 3) sur F-OORA et F-OPOE, lecture du numéro de vol dans le manifeste."]}, {"t": "Version 4", "d": "2026-12-07", "i": ["Import du web manifeste PDF : sièges et codes SSR placés automatiquement.", "Nouvelles étiquettes CHD (enfant) et UM (mineur non accompagné)."]}, {"t": "Version 3", "d": "2026-12-07", "i": ["Envoi du plan à un collègue par QR code, sans réseau.", "Résumé à copier ou envoyer, import d'une liste de sièges."]}, {"t": "Version 2", "d": "2026-12-07", "i": ["Étiquettes VIP, WCHR, WCHS et WCHC."]}, {"t": "Version 1", "d": "2026-12-07", "i": ["Création de l'app : plans de cabine du F-OREV (70 sièges) et du F-OORA / F-OPOE (68 sièges).", "Statut de chaque siège (libre, attribué, à bord), comptage des zones OA, OB, OC, saisie rapide.", "Installation sur l'écran d'accueil de l'iPad et fonctionnement hors connexion."]}];
+const NV=[{"t": "Versions 30 et 31", "d": "2026-12-24", "i": ["Briefing : dans la case Rappel sécu, bouton Joindre un document pour importer et consulter les PDF ou photos, même hors connexion.", "☆ pour marquer le rappel du jour."]}, {"t": "Version 29", "d": "2026-12-24", "i": ["La rubrique Trigrammes équipage s'ouvre et se ferme d'un toucher, avec le nombre de trigrammes CDB, OPL et RC affiché."]}, {"t": "Version 28", "d": "2026-12-24", "i": ["La rubrique Nouveautés s'ouvre et se ferme d'un toucher."]}, {"t": "Version 27", "d": "2026-12-24", "i": ["Rubrique Nouveautés dans les Paramètres : l'historique des mises à jour, regroupé par mois.", "Après chaque mise à jour, l'app affiche une fois ce qui a changé."]}, {"t": "Version 26", "d": "2026-12-21", "i": ["Ajout du nouvel ATR 72-600 F-OITI, même configuration que le F-OPOE (68 sièges)."]}, {"t": "Version 25", "d": "2026-12-16", "i": ["Rubrique À propos dans les Paramètres : outil personnel non officiel, le manifeste et la documentation Air Moana font foi.", "Mention « outil non officiel » en bas de l'onglet Cabine.", "Ajout de la présentation (README) et de la fiche sécurité (SECURITY) du projet.", "Nouveau dépôt GitHub propre, sans l'ancien historique."]}, {"t": "Version 24", "d": "2026-12-16", "i": ["Bandeau de mise à jour automatique : l'app prévient quand une nouvelle version est disponible."]}, {"t": "Version 23", "d": "2026-12-16", "i": ["Nouvel ordre des onglets : Briefing, Cabine, Paramètres. L'app s'ouvre sur le dernier onglet utilisé."]}, {"t": "Version 22", "d": "2026-12-16", "i": ["Partager l'app à un collègue : QR code d'installation et lien à envoyer, dans les Paramètres."]}, {"t": "Version 21", "d": "2026-12-16", "i": ["Bouton Coller les trigrammes copiés pour remplir les listes CDB, OPL et RC d'un coup."]}, {"t": "Version 20", "d": "2026-12-16", "i": ["Noms des passagers lus dans le manifeste : appui long sur un siège ou mode 👤 Infos pour voir la fiche passager.", "Liste des passagers triée par siège.", "Noms gardés 12 h maximum, effacés au « Nouveau vol », jamais partagés."]}, {"t": "Version 19", "d": "2026-12-14", "i": ["Les trigrammes de l'équipage ne sont plus dans le code public : ils se saisissent dans les Paramètres et restent sur l'iPad."]}, {"t": "Version 18", "d": "2026-12-07", "i": ["Briefing : TTL PAX, OA (P et Y), OB et OC se choisissent dans des listes.", "Liste des particularités à ajouter (WCHR, WCHS, WCHC, UM, INF, CHD, VIP, EM, MEDA, BLND, DEAF, DEPA, DEPU)."]}, {"t": "Version 17", "d": "2026-12-07", "i": ["Protection de la page : aucune connexion vers un autre site.", "Code d'accès bloqué progressivement après 5 erreurs."]}, {"t": "Versions 15 et 16", "d": "2026-12-07", "i": ["Mise à jour des listes de trigrammes (pilotes promus CDB)."]}, {"t": "Version 14", "d": "2026-12-07", "i": ["Nouvel onglet Paramètres.", "Clavier intégré à l'app, pour les iPad où le clavier ne s'ouvre pas.", "Bouton de mise à jour, code d'accès, nouvelle icône Lagon."]}, {"t": "Version 13", "d": "2026-12-07", "i": ["Départs et arrivées des legs en liste (PPT, MOZ, HUH, RFP, BOB, RGI, FAV, AUQ, NHV)."]}, {"t": "Version 12", "d": "2026-12-07", "i": ["Listes de trigrammes pour CDB, OPL et RC."]}, {"t": "Versions 10 et 11", "d": "2026-12-07", "i": ["Corrections pour le clavier de l'iPad et ajout de la fenêtre de saisie."]}, {"t": "Version 9", "d": "2026-12-07", "i": ["Le leg en cours du briefing se remplit tout seul à partir du plan cabine."]}, {"t": "Version 8", "d": "2026-12-07", "i": ["Nouvel onglet Briefing : avant le vol, I'M SAFE, équipage, TEM et rappel sécu, 6 legs avec temps de vol calculé."]}, {"t": "Version 7", "d": "2026-12-07", "i": ["Thèmes de couleurs et photo de fond."]}, {"t": "Version 6", "d": "2026-12-07", "i": ["Mises à jour plus fiables et numéro de version affiché."]}, {"t": "Version 5", "d": "2026-12-07", "i": ["Zone P (rangs 1 à 3) sur F-OORA et F-OPOE, lecture du numéro de vol dans le manifeste."]}, {"t": "Version 4", "d": "2026-12-07", "i": ["Import du web manifeste PDF : sièges et codes SSR placés automatiquement.", "Nouvelles étiquettes CHD (enfant) et UM (mineur non accompagné)."]}, {"t": "Version 3", "d": "2026-12-07", "i": ["Envoi du plan à un collègue par QR code, sans réseau.", "Résumé à copier ou envoyer, import d'une liste de sièges."]}, {"t": "Version 2", "d": "2026-12-07", "i": ["Étiquettes VIP, WCHR, WCHS et WCHC."]}, {"t": "Version 1", "d": "2026-12-07", "i": ["Création de l'app : plans de cabine du F-OREV (70 sièges) et du F-OORA / F-OPOE (68 sièges).", "Statut de chaque siège (libre, attribué, à bord), comptage des zones OA, OB, OC, saisie rapide.", "Installation sur l'écran d'accueil de l'iPad et fonctionnement hors connexion."]}];
 const MOIS=["janvier","février","mars","avril","mai","juin","juillet","août","septembre","octobre","novembre","décembre"];
 (function(){
   const esc2=t=>String(t).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -1430,6 +1455,7 @@ let forgotArm=0;
 $("lkForgot").onclick=()=>{
   if(!forgotArm){ forgotArm=1; $("lkM").textContent="Touche encore « Code oublié ? » pour tout effacer (plan, briefing et code)."; setTimeout(()=>forgotArm=0,5000); return; }
   try{ ["atrCabin_v1","atrBrief_v1","atrPax_v1",PK].forEach(k=>localStorage.removeItem(k)); }catch(e){}
+  if(window.atrDocsWipe) window.atrDocsWipe();
   location.reload();
 };
 function renderPin(){
@@ -1453,7 +1479,85 @@ document.addEventListener("visibilitychange",()=>{
 });
 }
 </script>
+<script>
+{
+// ===== Documents rappel sécurité (stockés sur l'iPad, IndexedDB) =====
+const $=id=>document.getElementById(id);
+const esc=t=>String(t).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const DB="atrDocs", ST="docs";
+function db(){ return new Promise((ok,ko)=>{ if(!window.indexedDB) return ko(new Error("Stockage indisponible"));
+  const r=indexedDB.open(DB,1); r.onupgradeneeded=()=>r.result.createObjectStore(ST,{keyPath:"id"}); r.onsuccess=()=>ok(r.result); r.onerror=()=>ko(r.error); }); }
+async function tx(mode,fn){ const d=await db(); return new Promise((ok,ko)=>{ const t=d.transaction(ST,mode); const s=t.objectStore(ST); const res=fn(s); t.oncomplete=()=>ok(res&&res.result!==undefined?res.result:res); t.onerror=()=>ko(t.error); }); }
+const all=()=>tx("readonly",s=>s.getAll());
+const put=o=>tx("readwrite",s=>s.put(o));
+const del=id=>tx("readwrite",s=>s.delete(id));
+const get=id=>tx("readonly",s=>s.get(id));
+window.atrDocsWipe=()=>{ try{ indexedDB.deleteDatabase(DB); }catch(e){} };
+const fmt=n=>n>1048576?(n/1048576).toFixed(1)+" Mo":Math.max(1,Math.round(n/1024))+" Ko";
+const fdate=t=>{ const d=new Date(t); return d.toLocaleDateString("fr-FR",{day:"numeric",month:"short",year:"numeric"}); };
+let dayId=null; try{ dayId=localStorage.getItem("atrDocDay_v1"); }catch(e){}
+
+async function render(){
+  let docs=[]; try{ docs=(await all()).sort((a,b)=>b.added-a.added); }catch(e){ $("dcList").innerHTML=`<div class="shelp">Stockage des documents indisponible sur cet appareil.</div>`; return; }
+  $("dcN").textContent=docs.length?`· ${docs.length} doc${docs.length>1?"s":""}`:"";
+  if(!docs.length){ $("dcList").innerHTML=""; return; }
+  $("dcList").innerHTML=docs.map(d=>`<div class="dcr${d.id===dayId?" day":""}" data-id="${d.id}">
+    <button class="dco" data-open="${d.id}"><span class="dci">${/pdf/.test(d.type)?"📄":"🖼️"}</span><span class="dct"><b>${esc(d.name)}</b><small>${d.id===dayId?"⭐ Rappel du jour · ":""}${fdate(d.added)} · ${fmt(d.size)}</small></span></button>
+    <button class="dcb" data-day="${d.id}" title="Rappel du jour">${d.id===dayId?"⭐":"☆"}</button>
+    <button class="dcb dcx" data-del="${d.id}" title="Supprimer">✕</button></div>`).join("");
+  $("dcList").querySelectorAll("[data-open]").forEach(b=>b.onclick=()=>view(b.dataset.open));
+  $("dcList").querySelectorAll("[data-day]").forEach(b=>b.onclick=async()=>{
+    const id=b.dataset.day; dayId=(dayId===id)?null:id; try{ dayId?localStorage.setItem("atrDocDay_v1",dayId):localStorage.removeItem("atrDocDay_v1"); }catch(e){}
+    if(dayId){ const d=await get(dayId); const ta=document.querySelector('#brief textarea[data-k=secu]'); if(ta&&!ta.value.trim()&&d){ ta.value=`Voir le document : ${d.name.replace(/\.[a-z0-9]+$/i,"")}`; ta.dispatchEvent(new Event("input",{bubbles:true})); } }
+    render(); });
+  $("dcList").querySelectorAll("[data-del]").forEach(b=>{ let arm=0; b.onclick=async()=>{
+    if(!arm){ arm=1; b.textContent="Suppr. ?"; b.classList.add("arm"); setTimeout(()=>{ if(b.isConnected){arm=0;b.textContent="✕";b.classList.remove("arm");} },2500); return; }
+    await del(b.dataset.del); if(dayId===b.dataset.del){ dayId=null; try{localStorage.removeItem("atrDocDay_v1");}catch(e){} } render(); }; });
+}
+$("dcIn").onchange=async e=>{
+  const files=[...e.target.files]; e.target.value=""; if(!files.length) return;
+  const msg=$("dcMsg"); let n=0;
+  for(const f of files){
+    if(!/pdf|image\//.test(f.type)&&!/\.pdf$/i.test(f.name)){ msg.textContent=`« ${f.name} » n'est ni un PDF ni une image.`; continue; }
+    if(f.size>40*1048576){ msg.textContent=`« ${f.name} » est trop lourd (plus de 40 Mo).`; continue; }
+    try{ const blob=new Blob([await f.arrayBuffer()],{type:f.type||"application/pdf"});
+      await put({id:"d"+Date.now()+Math.random().toString(36).slice(2,6),name:f.name,type:blob.type,size:f.size,added:Date.now(),blob}); n++; }
+    catch(err){ msg.textContent="Impossible d'enregistrer : espace insuffisant sur l'iPad ?"; }
+  }
+  if(n) msg.textContent=`✓ ${n} document${n>1?"s":""} ajouté${n>1?"s":""}. Il${n>1?"s restent":" reste"} disponible${n>1?"s":""} hors connexion.`;
+  render();
+};
+// ----- visionneuse -----
+let viewing=0;
+async function loadPdfjs(){ if(window.pdfjsLib) return;
+  await new Promise((ok,ko)=>{ const s=document.createElement("script"); s.src="pdf.min.js"; s.onload=ok; s.onerror=()=>ko(new Error("Lecteur PDF absent")); document.head.appendChild(s); });
+  pdfjsLib.GlobalWorkerOptions.workerSrc="pdf.worker.min.js"; }
+async function view(id){
+  const d=await get(id); if(!d) return; const my=++viewing;
+  $("dvT").textContent=d.name; const body=$("dvB"); body.innerHTML=""; $("docv").classList.add("on");
+  if(/^image\//.test(d.type)){ const u=URL.createObjectURL(d.blob); const im=document.createElement("img"); im.src=u; im.alt=d.name; im.onload=()=>URL.revokeObjectURL(u); body.appendChild(im); return; }
+  body.innerHTML=`<div class="shelp" style="text-align:center;padding:20px">Ouverture…</div>`;
+  try{
+    await loadPdfjs();
+    const pdf=await pdfjsLib.getDocument({data:await d.blob.arrayBuffer(),isEvalSupported:false}).promise;
+    if(my!==viewing) return; body.innerHTML="";
+    const W=Math.min(body.clientWidth-16,1100), dpr=Math.min(window.devicePixelRatio||1,2);
+    const max=Math.min(pdf.numPages,40);
+    for(let p=1;p<=max;p++){
+      if(my!==viewing) return;
+      const page=await pdf.getPage(p); const vp0=page.getViewport({scale:1}); const sc=W/vp0.width; const vp=page.getViewport({scale:sc*dpr});
+      const c=document.createElement("canvas"); c.width=vp.width; c.height=vp.height; c.style.width=W+"px"; c.style.height=(vp.height/dpr)+"px";
+      body.appendChild(c); await page.render({canvasContext:c.getContext("2d"),viewport:vp}).promise;
+    }
+    if(pdf.numPages>max) body.insertAdjacentHTML("beforeend",`<div class="shelp" style="text-align:center">Seules les ${max} premières pages sont affichées.</div>`);
+  }catch(err){ body.innerHTML=`<div class="shelp" style="text-align:center;padding:20px">Impossible d'ouvrir ce PDF.</div>`; }
+}
+$("dvX").onclick=()=>{ viewing++; $("docv").classList.remove("on"); $("dvB").innerHTML=""; };
+render();
+}
+</script>
 </body>
+
 
 
 
