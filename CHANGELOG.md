@@ -2,6 +2,9 @@
 
 Les versions les plus récentes sont en haut. Le numéro de version s'affiche tout en bas de l'onglet Cabine.
 
+## Version 28 — 24 décembre 2026
+- La rubrique **Nouveautés** s'ouvre et se ferme d'un toucher.
+
 ## Version 27 — 24 décembre 2026
 - Rubrique **Nouveautés** dans les Paramètres : l'historique des mises à jour, regroupé par mois.
 - Après chaque mise à jour, l'app affiche une fois ce qui a changé.
