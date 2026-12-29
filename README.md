@@ -19,3 +19,9 @@ Outil personnel d'aide au PNC sur ATR 72-600 : remplissage cabine par zone, brie
 ## Sécurité
 
 Voir [SECURITY.md](SECURITY.md).
+
+## Droits
+
+Le code de l'application n'est pas libre de droits : sa réutilisation demande l'accord de son propriétaire.
+
+Le lecteur PDF est [pdf.js](https://github.com/mozilla/pdf.js) de Mozilla, sous licence Apache 2.0. Les licences des bibliothèques utilisées sont dans le dossier `pdf-6-img`, qui est nécessaire à l'application.
